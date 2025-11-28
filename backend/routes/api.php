@@ -13,8 +13,4 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('me', [AuthController::class, 'me']);
 });
 
-Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
-    Route::get('/classes', [AcademicController::class, 'index']);
-    Route::post('/classes', [AcademicController::class, 'storeClass']);
-    Route::post('/sections', [AcademicController::class, 'storeSection']);
-});
+// (debug route removed during cleanup)
