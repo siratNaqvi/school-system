@@ -18,11 +18,10 @@ return [
     |--------------------------------------------------------------------------
     */
     'guards' => [
-        'web' => [
-            'driver' => 'session',
+        'api' => [
+            'driver' => 'jwt',
             'provider' => 'users',
         ],
-
         'api' => [
             'driver' => 'jwt',      // JWT driver
             'provider' => 'users',

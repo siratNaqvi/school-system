@@ -1,27 +1,20 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\AcademicController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| The "api" middleware group is automatically assigned to these routes.
-|
-*/
-
-// --- PUBLIC ROUTES (No token required) ---
-Route::post('register', [AuthController::class, 'register']);
-Route::post('login', [AuthController::class, 'login']);
-
-// --- PROTECTED ROUTES (Requires a valid JWT) ---
-Route::middleware('auth:api')->group(function () {
-    Route::post('logout', [AuthController::class, 'logout']);
-    Route::get('profile', [AuthController::class, 'profile']);
+Route::group(['prefix' => 'auth'], function () {
+    Route::post('login', [AuthController::class, 'login']);
 });
 
-// Example of another protected route
-// Route::middleware('auth:api')->get('/products', function() { /* ... */ });
+Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('me', [AuthController::class, 'me']);
+});
+
+Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
+    Route::get('/classes', [AcademicController::class, 'index']);
+    Route::post('/classes', [AcademicController::class, 'storeClass']);
+    Route::post('/sections', [AcademicController::class, 'storeSection']);
+});
