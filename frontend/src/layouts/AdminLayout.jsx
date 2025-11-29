@@ -1,21 +1,19 @@
 import { Outlet, Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import Sidebar from "../components/Sidebar.jsx";
+import { useAuth } from "../context/AuthContext";
+import Sidebar from "../components/Sidebar";
 
 export default function AdminLayout() {
-  const { token } = useAuth();
+  const { token, user, loadingUser } = useAuth();
 
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
+  if (loadingUser) return <div>Loading...</div>;
+  if (!token || !user) return <Navigate to="/login" replace />;
+  if (user.role !== "admin") return <Navigate to={`/${user.role}/dashboard`} replace />;
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <div className="flex-1 ml-64 p-8 transition-all duration-300">
-        <main>
-            <Outlet />
-        </main>
+        <Outlet />
       </div>
     </div>
   );
