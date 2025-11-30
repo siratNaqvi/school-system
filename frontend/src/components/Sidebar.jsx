@@ -8,13 +8,13 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
-  UserPlus,
   Settings,
-  LogOut
+  LogOut,
+  ChevronDown,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, onClose }) {
   const { logout, user } = useAuth();
   const location = useLocation();
   const [openSubmenus, setOpenSubmenus] = useState({});
@@ -24,11 +24,11 @@ export default function Sidebar() {
 
   const MENU_ITEMS = {
     admin: [
-      { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={20} /> },
+      { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
 
       {
         name: "Classes",
-        icon: <BookOpen size={20} />,
+        icon: <BookOpen size={18} />,
         submenu: [
           { name: "Manage Classes", path: "/admin/classes" },
           { name: "Add Class", path: "/admin/classes/add" },
@@ -36,7 +36,7 @@ export default function Sidebar() {
       },
       {
         name: "Sections",
-        icon: <BookOpen size={20} />,
+        icon: <BookOpen size={18} />,
         submenu: [
           { name: "Manage Sections", path: "/admin/sections" },
           { name: "Add Section", path: "/admin/sections/add" },
@@ -45,7 +45,7 @@ export default function Sidebar() {
 
       {
         name: "Staff",
-        icon: <Users size={20} />,
+        icon: <Users size={18} />,
         submenu: [
           { name: "Add Staff", path: "/admin/staff/add" },
           { name: "Manage Staff", path: "/admin/staff/manage" },
@@ -56,7 +56,7 @@ export default function Sidebar() {
 
       {
         name: "Students",
-        icon: <GraduationCap size={20} />,
+        icon: <GraduationCap size={18} />,
         submenu: [
           { name: "Admission", path: "/admin/students/admission" },
           { name: "Student List", path: "/admin/students/list" },
@@ -66,7 +66,7 @@ export default function Sidebar() {
 
       {
         name: "Fee Module",
-        icon: <CreditCard size={20} />,
+        icon: <CreditCard size={18} />,
         submenu: [
           { name: "Monthly Fee", path: "/admin/fee/monthly" },
           { name: "Challan Generation", path: "/admin/fee/challan" },
@@ -74,107 +74,116 @@ export default function Sidebar() {
         ],
       },
     ],
-
     staff: [
-      { name: "Dashboard", path: "/staff/dashboard", icon: <LayoutDashboard size={20} /> },
-
-      { name: "My Profile", icon: <Settings size={20} />, submenu: [
+      { name: "Dashboard", path: "/staff/dashboard", icon: <LayoutDashboard size={18} /> },
+      {
+        name: "My Profile",
+        icon: <Settings size={18} />,
+        submenu: [
           { name: "View Profile", path: "/staff/profile" },
           { name: "Edit Profile", path: "/staff/profile/edit" },
-      ]},
-
-      { name: "Sections", icon: <BookOpen size={20} />, submenu: [
-          { name: "Manage Sections", path: "/staff/sections" },
-          { name: "Add Section", path: "/staff/sections/add" },
-      ]},
-
-      { name: "Students", icon: <GraduationCap size={20} />, submenu: [
+        ],
+      },
+      {
+        name: "Students",
+        icon: <GraduationCap size={18} />,
+        submenu: [
           { name: "Student List", path: "/staff/students" },
           { name: "Take Attendance", path: "/staff/students/attendance" },
-      ]},
+        ],
+      },
     ],
-
     student: [
-      { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={20} /> },
-
-      { name: "My Profile", icon: <Settings size={20} />, submenu: [
+      { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
+      {
+        name: "My Profile",
+        icon: <Settings size={18} />,
+        submenu: [
           { name: "View Profile", path: "/student/profile" },
           { name: "Edit Profile", path: "/student/profile/edit" },
-      ]},
-
-      { name: "Courses", path: "/student/courses", icon: <BookOpen size={20} /> },
-      { name: "Attendance", path: "/student/attendance", icon: <ClipboardList size={20} /> },
-      { name: "Fee Status", path: "/student/fee", icon: <CreditCard size={20} /> },
-      { name: "Download Challan", path: "/student/challan", icon: <FileText size={20} /> },
+        ],
+      },
+      { name: "Courses", path: "/student/courses", icon: <BookOpen size={18} /> },
+      { name: "Attendance", path: "/student/attendance", icon: <ClipboardList size={18} /> },
+      { name: "Fee Status", path: "/student/fee", icon: <CreditCard size={18} /> },
+      { name: "Download Challan", path: "/student/challan", icon: <FileText size={18} /> },
     ],
   };
 
   const menuItems = MENU_ITEMS[user?.role] || [];
 
   return (
-    <div className="h-screen w-64 bg-gray-900 text-white flex flex-col fixed left-0 top-0 z-50 shadow-xl">
-      <div className="p-6 text-2xl font-bold border-b border-gray-800 flex items-center gap-2">
+    <div
+      className={`fixed top-0 left-0 h-full bg-gray-900 text-white z-50 shadow-xl transition-all duration-300 
+      ${isOpen ? "w-64" : "w-64 md:w-64"} flex flex-col`}
+    >
+      {/* Brand */}
+      <div className="p-5 text-xl font-bold border-b border-gray-800 flex items-center gap-2">
         <GraduationCap className="text-blue-500" />
         School<span className="text-blue-500">MS</span>
       </div>
 
-      <nav className="flex-1 p-4 space-y-2 mt-4 overflow-y-auto">
+      {/* Menu */}
+      <nav className="flex-1 p-3 overflow-y-auto space-y-1">
         {menuItems.map((item) => {
-          const isActive = item.path && location.pathname.startsWith(item.path);
-
-          if (item.submenu) {
-            return (
-              <div key={item.name}>
-                <button
-                  className={`w-full px-4 py-3 flex justify-between items-center rounded-lg ${
-                    openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"
-                  }`}
-                  onClick={() => toggleSubmenu(item.name)}
-                >
-                  <div className="flex items-center gap-3">{item.icon} {item.name}</div>
-                  <span>{openSubmenus[item.name] ? "▲" : "▼"}</span>
-                </button>
-                {openSubmenus[item.name] && (
-                  <div className="ml-8 mt-1 space-y-1">
-                    {item.submenu.map((sub) => (
-                      <Link
-                        key={sub.path}
-                        to={sub.path}
-                        className={`block px-4 py-2 rounded-lg ${
-                          location.pathname === sub.path
-                            ? "bg-blue-600 text-white"
-                            : "text-gray-400 hover:bg-gray-800 hover:text-white"
-                        }`}
-                      >
-                        {sub.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          }
-
+          const isActive = item.path && location.pathname === item.path;
           return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg ${
-                isActive ? "bg-blue-600 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"
-              }`}
-            >
-              {item.icon} {item.name}
-            </Link>
+            <div key={item.name}>
+              {/* Submenu Button */}
+              {item.submenu ? (
+                <>
+                  <button
+                    className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md
+                    ${openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"}`}
+                    onClick={() => toggleSubmenu(item.name)}
+                  >
+                    <div className="flex items-center gap-2">{item.icon} {item.name}</div>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform ${openSubmenus[item.name] ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {openSubmenus[item.name] && (
+                    <div className="ml-6 mt-1 space-y-1">
+                      {item.submenu.map((sub) => (
+                        <Link
+                          key={sub.path}
+                          to={sub.path}
+                          className={`block text-xs px-3 py-2 rounded-md
+                          ${
+                            location.pathname === sub.path
+                              ? "bg-blue-600 text-white"
+                              : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                          }`}
+                        >
+                          {sub.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link
+                  to={item.path}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md
+                  ${isActive ? "bg-blue-600 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
+                >
+                  {item.icon} {item.name}
+                </Link>
+              )}
+            </div>
           );
         })}
       </nav>
 
+      {/* Logout */}
       <div className="p-4 border-t border-gray-800">
         <button
+          className="w-full flex gap-2 items-center px-3 py-2 text-sm text-red-400 rounded-md hover:bg-gray-800"
           onClick={logout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-gray-800"
         >
-          <LogOut size={20} /> Logout
+          <LogOut size={18} /> Logout
         </button>
       </div>
     </div>
