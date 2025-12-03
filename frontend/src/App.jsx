@@ -6,10 +6,15 @@ import AdminLayout from "./layouts/AdminLayout";
 import StaffLayout from "./layouts/StaffLayout";
 import StudentLayout from "./layouts/StudentLayout";
 
+
 // Dashboards
 import AdminDashboard from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
+import RegisterStudent from "./pages/Admin/Students/RegisterStudent.jsx";
+import StudentList from "./pages/Admin/Students/StudentList.jsx";
+import ViewStudent from "./pages/Admin/Students/ViewStudent.jsx";
+import EditStudent from "./pages/Admin/Students/EditStudent.jsx";
 
 // Auth
 import Login from "./pages/Auth/Login";
@@ -38,8 +43,10 @@ function App() {
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
-            <Route path="students/admission" element={<DummyPage title="Add Student" />} />
-            <Route path="students/list" element={<DummyPage title="Student List" />} />
+            <Route path="students/register" element={<RegisterStudent />} />
+            <Route path="students/list" element={<StudentList />} />
+            <Route path="students/view/:id" element={<ViewStudent />} />
+            <Route path="students/edit/:id" element={<EditStudent />} />
             <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
             <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
             <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
