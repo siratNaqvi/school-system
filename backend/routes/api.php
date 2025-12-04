@@ -22,6 +22,9 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     // Academics
     Route::get('/classes', [AcademicController::class, 'index']);
     Route::post('/classes', [AcademicController::class, 'storeClass']);
+    Route::put('/classes/{id}', [AcademicController::class, 'updateClass']);
+    Route::delete('/classes/{id}', [AcademicController::class, 'destroyClass']);
+    
     Route::get('/sections', [AcademicController::class, 'getSections']);
     Route::post('/sections', [AcademicController::class, 'storeSection']);
     Route::put('/sections/{id}', [AcademicController::class, 'updateSection']);

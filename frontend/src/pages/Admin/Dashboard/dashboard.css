@@ -1,0 +1,37 @@
+/* 
+   Wrapper for dashboard content
+   Adds padding around all dashboard elements
+ */
+.dash-wrap {
+  padding: 20px;
+}
+
+/* 
+   General card style
+   Rounded corners and light border for all cards
+ */
+.card {
+  border-radius: 8px;       /* Rounded corners */
+  border: 1px solid #e6e6e6; /* Light grey border */
+}
+
+/* 
+   KPI card style (key performance indicators)
+   Used for dashboard metrics like revenue, fees, etc.
+ */
+.kpi-card {
+  background: #fff;             /* White background */
+  border: 1px solid #e6e6e6;   /* Light border */
+  border-radius: 8px;           /* Rounded corners */
+  padding: 18px;                /* Inner spacing */
+  height: 100%;                 /* Full height of parent container */
+}
+
+/* 
+   KPI value style
+   Emphasizes the numeric value inside KPI cards
+ */
+.kpi-value {
+  font-size: 1.4rem;            /* Larger font size */
+  font-weight: 700;              /* Bold text */
+}

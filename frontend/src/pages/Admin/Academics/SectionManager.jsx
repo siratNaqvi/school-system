@@ -1,55 +1,103 @@
 import { useEffect, useState } from "react";
-import axiosClient from "../../../api/axiosClient.js";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import axiosClient from "../../../api/axiosClient"; // FIX: Removed .js extension
+import { 
+  Plus, Pencil, Trash2, X, GraduationCap, AlertCircle, User, BookOpen 
+} from "lucide-react";
 
 export default function SectionManager() {
   const [sections, setSections] = useState([]);
   const [classes, setClasses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // Modal State
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentId, setCurrentId] = useState(null);
-  const [formData, setFormData] = useState({ name: "", school_class_id: "", class_teacher_id: "" });
 
+  // Form State
+  const [formData, setFormData] = useState({
+    name: "",
+    school_class_id: "",
+    class_teacher_id: ""
+  });
+
+  // 1. Fetch Data (Separated to prevent one failure breaking everything)
   const fetchData = async () => {
+    setLoading(true);
     try {
-      const [s, c, t] = await Promise.all([
-        axiosClient.get("/admin/sections"),
-        axiosClient.get("/admin/classes"),
-        axiosClient.get("/admin/teachers")
-      ]);
-      setSections(s.data);
-      setClasses(c.data);
-      setTeachers(t.data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
+      const secRes = await axiosClient.get("/admin/sections");
+      setSections(secRes.data);
+    } catch (err) { console.error("Sections failed", err); }
+
+    try {
+      const classRes = await axiosClient.get("/admin/classes");
+      setClasses(classRes.data);
+    } catch (err) { console.error("Classes failed", err); }
+
+    try {
+      const teachRes = await axiosClient.get("/admin/teachers");
+      setTeachers(teachRes.data);
+    } catch (err) { console.error("Teachers failed", err); }
+    
+    setLoading(false);
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
+  // --- FILTER LOGIC: Only show teachers who are NOT assigned ---
+  const getAvailableTeachers = () => {
+    // Get list of IDs already assigned to OTHER sections
+    const assignedTeacherIds = sections
+      .filter(sec => sec.id !== currentId) // Ignore current section if editing
+      .map(sec => sec.class_teacher_id)
+      .filter(id => id !== null); // Remove nulls
+
+    // Return teachers whose ID is NOT in that list
+    return teachers.filter(t => !assignedTeacherIds.includes(t.id));
+  };
+
+  // 2. Handlers
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const payload = { ...formData, class_teacher_id: formData.class_teacher_id || null };
-      if (isEditing) await axiosClient.put(`/admin/sections/${currentId}`, payload);
-      else await axiosClient.post("/admin/sections", payload);
-      setShowModal(false);
-      fetchData();
-    } catch (e) { alert("Operation failed"); }
-  };
+      const payload = { 
+        ...formData, 
+        class_teacher_id: formData.class_teacher_id || null 
+      };
 
-  const handleDelete = async (id) => {
-    if (confirm("Delete section?")) {
-      await axiosClient.delete(`/admin/sections/${id}`);
-      fetchData();
+      if (isEditing) {
+        await axiosClient.put(`/admin/sections/${currentId}`, payload);
+      } else {
+        await axiosClient.post("/admin/sections", payload);
+      }
+      
+      setShowModal(false);
+      fetchData(); 
+    } catch (error) {
+      alert(error.response?.data?.message || "Operation failed");
     }
   };
 
-  const openEdit = (sec) => {
+  const handleDelete = async (id) => {
+    if (!confirm("Are you sure? This will remove the section.")) return;
+    try {
+      await axiosClient.delete(`/admin/sections/${id}`);
+      fetchData();
+    } catch (error) {
+      alert("Failed to delete section.");
+    }
+  };
+
+  const openAddModal = () => {
+    setFormData({ name: "", school_class_id: "", class_teacher_id: "" });
+    setIsEditing(false);
+    setShowModal(true);
+  };
+
+  const openEditModal = (sec) => {
     setFormData({
       name: sec.name,
       school_class_id: sec.school_class_id,
@@ -60,71 +108,207 @@ export default function SectionManager() {
     setShowModal(true);
   };
 
-  if (loading) return <div className="p-8 text-center">Loading Sections...</div>;
+  if (loading) return (
+    <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-pulse">
+        {/* Header Skeleton */}
+        <div className="flex justify-between items-center h-12">
+            <div className="h-8 w-48 bg-slate-200 rounded-lg"></div>
+            <div className="h-10 w-32 bg-slate-200 rounded-lg"></div>
+        </div>
+        {/* Table Skeleton */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            {[1,2,3,4,5].map(i => (
+                <div key={i} className="flex items-center p-4 border-b border-slate-100 gap-4">
+                    <div className="h-4 w-1/4 bg-slate-100 rounded"></div>
+                    <div className="h-4 w-1/4 bg-slate-100 rounded"></div>
+                    <div className="h-4 w-1/4 bg-slate-100 rounded"></div>
+                    <div className="h-8 w-20 bg-slate-100 rounded ml-auto"></div>
+                </div>
+            ))}
+        </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+    <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-in fade-in duration-500">
+      
+      {/* Page Header (Reduced Height) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 className="text-2xl font-bold text-gray-800">Manage Sections</h1>
-            <p className="text-gray-500 text-sm">Assign teachers and create sections.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <div className="p-1.5 bg-indigo-600 rounded-lg text-white shadow-sm">
+                <GraduationCap size={20} />
+            </div>
+            Section Management
+          </h1>
         </div>
-        <button onClick={() => { setIsEditing(false); setFormData({name:"", school_class_id:"", class_teacher_id:""}); setShowModal(true); }} className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
-          <Plus size={18}/> Add Section
+        <button 
+          onClick={openAddModal}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 shadow-md transition-all active:scale-95 text-sm font-medium"
+        >
+          <Plus size={16} /> Add Section
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left text-sm text-gray-600">
-          <thead className="bg-gray-50 border-b font-medium text-gray-700">
-            <tr><th className="p-4">Class</th><th className="p-4">Section</th><th className="p-4">Teacher</th><th className="p-4 text-right">Actions</th></tr>
-          </thead>
-          <tbody className="divide-y">
-            {sections.map((sec) => (
-              <tr key={sec.id} className="hover:bg-gray-50">
-                <td className="p-4 font-medium text-gray-900">{sec.school_class?.name}</td>
-                <td className="p-4"><span className="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-bold border border-blue-100">{sec.name}</span></td>
-                <td className="p-4">{sec.class_teacher?.user?.name || <span className="text-gray-400 italic">Unassigned</span>}</td>
-                <td className="p-4 text-right flex justify-end gap-2">
-                  <button onClick={() => openEdit(sec)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition"><Pencil size={16}/></button>
-                  <button onClick={() => handleDelete(sec.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition"><Trash2 size={16}/></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/* Data Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-600">
+            <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs border-b border-slate-200">
+                <tr>
+                <th className="p-5">Class Level</th>
+                <th className="p-5">Section Name</th>
+                <th className="p-5">Class Teacher</th>
+                <th className="p-5 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+                {sections.length > 0 ? sections.map((sec) => (
+                <tr key={sec.id} className="hover:bg-slate-50 transition-colors group">
+                    <td className="p-5 font-medium text-slate-900 flex items-center gap-2">
+                        <BookOpen size={16} className="text-slate-400" />
+                        {sec.school_class?.name || <span className="text-red-400">Deleted Class</span>}
+                    </td>
+                    <td className="p-5">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                            {sec.name}
+                        </span>
+                    </td>
+                    <td className="p-5">
+                    {sec.class_teacher ? (
+                        <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                {sec.class_teacher.user?.name?.charAt(0)}
+                            </div>
+                            <span className="text-slate-700 font-medium">{sec.class_teacher.user?.name}</span>
+                        </div>
+                    ) : (
+                        <span className="text-slate-400 italic text-xs flex items-center gap-1">
+                            <AlertCircle size={12}/> Unassigned
+                        </span>
+                    )}
+                    </td>
+                    <td className="p-5 text-right">
+                        <div className="flex justify-end gap-2">
+                            <button 
+                                onClick={() => openEditModal(sec)}
+                                className="p-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                                title="Edit"
+                            >
+                                <Pencil size={16} />
+                            </button>
+                            <button 
+                                onClick={() => handleDelete(sec.id)}
+                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                                title="Delete"
+                            >
+                                <Trash2 size={16} />
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                )) : (
+                <tr>
+                    <td colSpan="4" className="p-10 text-center text-slate-400">
+                        No sections found. Click "Add Section" to start.
+                    </td>
+                </tr>
+                )}
+            </tbody>
+            </table>
+        </div>
       </div>
 
+      {/* --- MODAL --- */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in duration-200">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-gray-800">{isEditing ? "Edit Section" : "Add Section"}</h2>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600"><X size={24} /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 transform transition-all">
+            
+            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+              <h3 className="font-bold text-lg text-slate-800">
+                {isEditing ? "Edit Section" : "Create New Section"}
+              </h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 transition">
+                <X size={20} />
+              </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
-                <select required className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500 bg-white" value={formData.school_class_id} onChange={e => setFormData({...formData, school_class_id: e.target.value})}>
-                  <option value="">Select Class</option>
-                  {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              
+              {/* Class Select */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Class Level</label>
+                <select 
+                    required
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm text-slate-700 cursor-pointer"
+                    value={formData.school_class_id}
+                    onChange={(e) => setFormData({...formData, school_class_id: e.target.value})}
+                >
+                    <option value="">Select Class...</option>
+                    {classes.map(cls => (
+                        <option key={cls.id} value={cls.id}>{cls.name}</option>
+                    ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Section Name</label>
-                <input required type="text" className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g. A, Red" />
+
+              {/* Section Name */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Section Name</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="e.g. A, Blue, Boys"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm text-slate-900 placeholder-slate-400"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Class Teacher</label>
-                <select className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500 bg-white" value={formData.class_teacher_id} onChange={e => setFormData({...formData, class_teacher_id: e.target.value})}>
-                  <option value="">-- No Teacher Assigned --</option>
-                  {teachers.map(t => <option key={t.id} value={t.id}>{t.user?.name}</option>)}
+
+              {/* Teacher Select (FILTERED) */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Class Teacher</label>
+                <select 
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm text-slate-700 cursor-pointer"
+                    value={formData.class_teacher_id}
+                    onChange={(e) => setFormData({...formData, class_teacher_id: e.target.value})}
+                >
+                    <option value="">-- Unassigned --</option>
+                    
+                    {/* Show currently assigned teacher first (if editing) */}
+                    {isEditing && teachers.find(t => t.id === parseInt(formData.class_teacher_id)) && (
+                       <option value={formData.class_teacher_id}>
+                          {teachers.find(t => t.id === parseInt(formData.class_teacher_id))?.user?.name} (Current)
+                       </option>
+                    )}
+
+                    {/* Show only AVAILABLE teachers */}
+                    {getAvailableTeachers().map(t => (
+                        <option key={t.id} value={t.id}>
+                            {t.user?.name} ({t.designation})
+                        </option>
+                    ))}
                 </select>
+                <p className="text-[10px] text-slate-400 mt-1 ml-1">
+                   *Only unassigned teachers are shown.
+                </p>
               </div>
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
-                <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">{isEditing ? "Update" : "Create"}</button>
+
+              <div className="flex gap-3 pt-4">
+                <button 
+                    type="button" 
+                    onClick={() => setShowModal(false)}
+                    className="flex-1 py-2.5 bg-white border border-slate-200 text-slate-600 font-medium rounded-xl hover:bg-slate-50 transition"
+                >
+                  Cancel
+                </button>
+                <button 
+                    type="submit"
+                    className="flex-1 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20"
+                >
+                  {isEditing ? "Save Changes" : "Create Section"}
+                </button>
               </div>
+
             </form>
           </div>
         </div>

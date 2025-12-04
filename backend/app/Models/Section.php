@@ -9,25 +9,20 @@ class Section extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'name',             // e.g., 'Section A'
-        'school_class_id',  // Link to parent class
-        'class_teacher_id'  // Link to in-charge teacher
-    ];
+    protected $fillable = ['name', 'school_class_id', 'class_teacher_id'];
 
-    // --- RELATIONSHIPS ---
+    // --- RELATIONSHIPS (Must exist for API to work) ---
 
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class);
     }
 
-    // Defines the 'In-charge' teacher logic
     public function classTeacher()
     {
         return $this->belongsTo(StaffProfile::class, 'class_teacher_id');
     }
-
+    
     public function students()
     {
         return $this->hasMany(StudentProfile::class);

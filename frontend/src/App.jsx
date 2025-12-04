@@ -15,6 +15,8 @@ import RegisterStudent from "./pages/Admin/Students/RegisterStudent.jsx";
 import StudentList from "./pages/Admin/Students/StudentList.jsx";
 import ViewStudent from "./pages/Admin/Students/ViewStudent.jsx";
 import EditStudent from "./pages/Admin/Students/EditStudent.jsx";
+import ClassManager from "./pages/Admin/Academics/ClassManager.jsx";
+import SectionManager from "./pages/Admin/Academics/SectionManager.jsx";
 
 // Auth
 import Login from "./pages/Auth/Login";
@@ -35,9 +37,9 @@ function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="classes" element={<DummyPage title="Manage Classes" />} />
+            <Route path="classes" element={< ClassManager />} />
             <Route path="classes/add" element={<DummyPage title="Add Class" />} />
-            <Route path="sections" element={<DummyPage title="Manage Sections" />} />
+            <Route path="sections" element={< SectionManager />} />
             <Route path="sections/add" element={<DummyPage title="Add Section" />} />
             <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
