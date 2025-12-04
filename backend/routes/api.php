@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\DashboardController;
 
 // Auth Routes
 Route::group(['prefix' => 'auth'], function () {
@@ -34,3 +35,10 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     Route::put('/students/{id}', [StudentController::class, 'update']); // Edit
     Route::delete('/students/{id}', [StudentController::class, 'destroy']); // Delete
 });
+
+
+// ------------------------------
+// 3) Dashboard Route
+// ------------------------------
+// Returns dashboard data (KPIs, attendance, revenue, unpaid students)
+Route::get('/dashboard', [DashboardController::class, 'index']);
