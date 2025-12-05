@@ -99,7 +99,7 @@ export default function ViewStudent() {
                 </div>
                 
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">{user.name}</h1>
+                    <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
                     <p className="text-slate-500 flex items-center gap-2 mt-1">
                         <Mail size={16} /> {user.email}
                     </p>

@@ -1,61 +1,77 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
-// Layouts
+// --- LAYOUTS ---
 import AdminLayout from "./layouts/AdminLayout";
-import StaffLayout from "./layouts/StaffLayout";
-import StudentLayout from "./layouts/StudentLayout";
+const StaffLayout = () => <div className="p-4">Staff Layout <Outlet/></div>;
+const StudentLayout = () => <div className="p-4">Student Layout <Outlet/></div>;
 
-
-// Dashboards
-import AdminDashboard from "./pages/Admin/Dashboard/DashboardHome";
+// --- PAGES ---
+import Login from "./pages/Auth/Login";
+import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
-import RegisterStudent from "./pages/Admin/Students/RegisterStudent.jsx";
-import StudentList from "./pages/Admin/Students/StudentList.jsx";
-import ViewStudent from "./pages/Admin/Students/ViewStudent.jsx";
-import EditStudent from "./pages/Admin/Students/EditStudent.jsx";
-import ClassManager from "./pages/Admin/Academics/ClassManager.jsx";
-import SectionManager from "./pages/Admin/Academics/SectionManager.jsx";
 
-// Auth
-import Login from "./pages/Auth/Login";
+// --- ADMIN FEATURES (Real Components) ---
+import ClassManager from "./pages/Admin/Academics/ClassManager";
+import SectionManager from "./pages/Admin/Academics/SectionManager";
+import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
+import StudentList from "./pages/Admin/Students/StudentList";
+import EditStudent from "./pages/Admin/Students/EditStudent";
+import ViewStudent from "./pages/Admin/Students/ViewStudent";
+import ActivityList from "./pages/Admin/Activities/ActivityList";
 
-// Dummy Pages
-import DummyPage from "./pages/DummyPage";
+// --- DUMMY PAGE (For incomplete features) ---
+const DummyPage = ({ title }) => (
+  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+    <h1 className="text-2xl font-bold text-gray-800 mb-4">{title}</h1>
+    <p className="text-gray-500">This module is currently under development.</p>
+  </div>
+);
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Auth */}
+          {/* --- AUTHENTICATION --- */}
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<Navigate to="/login" replace />} />
 
-          {/* Admin */}
+          {/* --- ADMIN MODULE --- */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="classes" element={< ClassManager />} />
-            <Route path="classes/add" element={<DummyPage title="Add Class" />} />
-            <Route path="sections" element={< SectionManager />} />
-            <Route path="sections/add" element={<DummyPage title="Add Section" />} />
-            <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
-            <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
-            <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
-            <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
+            <Route path="dashboard" element={<DashboardHome />} />
+            <Route path="activities" element={<ActivityList />} />
+            
+            {/* Classes: Both routes load ClassManager (Modal handles /add) */}
+            <Route path="classes" element={<ClassManager />} />
+            <Route path="classes/add" element={<ClassManager />} />
+            
+            {/* Sections: Both routes load SectionManager (Modal handles /add) */}
+            <Route path="sections" element={<SectionManager />} />
+            <Route path="sections/add" element={<SectionManager />} />
+            
+            {/* Student Management */}
             <Route path="students/register" element={<RegisterStudent />} />
             <Route path="students/list" element={<StudentList />} />
             <Route path="students/view/:id" element={<ViewStudent />} />
             <Route path="students/edit/:id" element={<EditStudent />} />
             <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
+            
+            {/* Staff Management (Placeholders) */}
+            <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
+            <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
+            <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
+            <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
+            
+            {/* Fee Management (Placeholders) */}
             <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
             <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
             <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
           </Route>
 
-          {/* Staff */}
+          {/* --- STAFF MODULE (Placeholder) --- */}
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StaffDashboard />} />
@@ -67,7 +83,7 @@ function App() {
             <Route path="students/attendance" element={<DummyPage title="Take Attendance" />} />
           </Route>
 
-          {/* Student */}
+          {/* --- STUDENT MODULE (Placeholder) --- */}
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
@@ -78,6 +94,9 @@ function App() {
             <Route path="fee" element={<DummyPage title="Fee Status" />} />
             <Route path="challan" element={<DummyPage title="Download Challan" />} />
           </Route>
+
+          {/* 404 Fallback */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

@@ -4,44 +4,51 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\DashboardController; // Corrected Namespace
 
-// Auth Routes
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
+
+// 1. Authentication Routes (Public)
 Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
+// 2. Protected Authentication Routes (Require Token)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::post('me', [AuthController::class, 'me']);
 });
 
-// Admin Routes
+// 3. Admin Dashboard Routes (Require Token)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     
-    // Academics
-    Route::get('/classes', [AcademicController::class, 'index']);
-    Route::post('/classes', [AcademicController::class, 'storeClass']);
-    Route::put('/classes/{id}', [AcademicController::class, 'updateClass']);
-    Route::delete('/classes/{id}', [AcademicController::class, 'destroyClass']);
-    
-    Route::get('/sections', [AcademicController::class, 'getSections']);
-    Route::post('/sections', [AcademicController::class, 'storeSection']);
-    Route::put('/sections/{id}', [AcademicController::class, 'updateSection']);
-    Route::delete('/sections/{id}', [AcademicController::class, 'destroySection']);
-    Route::get('/teachers', [AcademicController::class, 'getTeachers']);
+    // --- Dashboard ---
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/activities', [DashboardController::class, 'getAllActivities']);
 
-    // Student Routes (CRUD)
-    Route::get('/students', [StudentController::class, 'index']); // List
-    Route::post('/students', [StudentController::class, 'store']); // Create
-    Route::get('/students/{id}', [StudentController::class, 'show']); // View Single
-    Route::put('/students/{id}', [StudentController::class, 'update']); // Edit
+    // --- Academic Module (Classes) ---
+    Route::get('/classes', [AcademicController::class, 'index']);          
+    Route::post('/classes', [AcademicController::class, 'storeClass']);    
+    Route::put('/classes/{id}', [AcademicController::class, 'updateClass']); 
+    Route::delete('/classes/{id}', [AcademicController::class, 'destroyClass']); 
+
+    // --- Academic Module (Sections) ---
+    Route::get('/sections', [AcademicController::class, 'getSections']);   
+    Route::post('/sections', [AcademicController::class, 'storeSection']); 
+    Route::put('/sections/{id}', [AcademicController::class, 'updateSection']); 
+    Route::delete('/sections/{id}', [AcademicController::class, 'destroySection']); 
+    
+    // --- Helpers ---
+    Route::get('/teachers', [AcademicController::class, 'getTeachers']);   
+
+    // --- Student Module ---
+    Route::get('/students', [StudentController::class, 'index']);          // List
+    Route::post('/students', [StudentController::class, 'store']);         // Create
+    Route::get('/students/{id}', [StudentController::class, 'show']);      // View Single
+    Route::put('/students/{id}', [StudentController::class, 'update']);    // Edit
     Route::delete('/students/{id}', [StudentController::class, 'destroy']); // Delete
 });
-
-
-// ------------------------------
-// 3) Dashboard Route
-// ------------------------------
-// Returns dashboard data (KPIs, attendance, revenue, unpaid students)
-Route::get('/dashboard', [DashboardController::class, 'index']);

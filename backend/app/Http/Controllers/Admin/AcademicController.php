@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\SchoolClass;
 use App\Models\Section;
+use App\Models\StaffProfile;
+use App\Models\User;
 
 class AcademicController extends Controller
 {
@@ -33,6 +35,42 @@ class AcademicController extends Controller
             'message' => 'Class created successfully',
             'class' => $class->load('sections')
         ]);
+    }
+
+    /**
+     * Update a Class
+     */
+    public function updateClass(Request $request, $id)
+    {
+        $class = SchoolClass::findOrFail($id);
+        $request->validate(['name' => 'required|string|unique:school_classes,name,' . $id]);
+
+        $class->update(['name' => $request->name]);
+
+        return response()->json([
+            'message' => 'Class updated successfully',
+            'class' => $class->load('sections')
+        ]);
+    }
+
+    /**
+     * Delete a Class
+     */
+    public function destroyClass($id)
+    {
+        $class = SchoolClass::findOrFail($id);
+        $class->delete();
+
+        return response()->json(['message' => 'Class deleted successfully']);
+    }
+
+    /**
+     * Get all Sections
+     */
+    public function getSections()
+    {
+        $sections = Section::with('schoolClass')->get();
+        return response()->json($sections);
     }
 
     /**
@@ -64,4 +102,59 @@ class AcademicController extends Controller
             'section' => $section
         ]);
     }
+
+    /**
+     * Update a Section
+     */
+    public function updateSection(Request $request, $id)
+    {
+        $section = Section::findOrFail($id);
+        $request->validate([
+            'name' => 'required|string',
+            'school_class_id' => 'required|exists:school_classes,id'
+        ]);
+
+        $section->update([
+            'name' => $request->name,
+            'school_class_id' => $request->school_class_id
+        ]);
+
+        return response()->json([
+            'message' => 'Section updated successfully',
+            'section' => $section
+        ]);
+    }
+
+    /**
+     * Delete a Section
+     */
+    public function destroySection($id)
+    {
+        $section = Section::findOrFail($id);
+        $section->delete();
+
+        return response()->json(['message' => 'Section deleted successfully']);
+    }
+
+    /**
+     * Get all Teachers (Staff with role 'staff')
+     */
+    public function getTeachers()
+    {
+        $teachers = User::with('staffProfile')
+            ->where('role', 'staff')
+            ->where('is_active', true)
+            ->get()
+            ->map(function ($teacher) {
+                return [
+                    'id' => $teacher->id,
+                    'name' => $teacher->name,
+                    'email' => $teacher->email,
+                    'role' => $teacher->role
+                ];
+            });
+
+        return response()->json($teachers);
+    }
 }
+

@@ -1,88 +1,110 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
-use App\Models\StudentAttendance;
-use App\Models\FeePayment;
-use App\Models\FeeChallan;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\StudentProfile;
+use App\Models\StaffProfile;
+use App\Models\SchoolClass;
+use App\Models\FeePayment;
+use App\Models\StudentAttendance;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display the dashboard data as JSON.
-     *
-     * This includes:
-     * - Monthly revenue
-     * - Recent student attendance trends
-     * - Revenue per month
-     * - Paid vs unpaid fee counts
-     * - List of students with unpaid fees
-     *
-     * @return \Illuminate\Http\JsonResponse
-     */
     public function index()
     {
-        // ------------------------------
-        // 1) Current month revenue
-        // ------------------------------
-        // Sum all FeePayment records where the paid_date is in the current month
-        $monthlyRevenue = FeePayment::whereMonth('paid_date', Carbon::now()->month)
-            ->sum('paid_amount');
+        // 1. General Counts
+        $totalStudents = StudentProfile::count();
+        $totalStaff = StaffProfile::count();
+        $totalClasses = SchoolClass::count();
+        $totalRevenue = FeePayment::sum('paid_amount');
 
-        // ------------------------------
-        // 2) Recent student attendance trend
-        // ------------------------------
-        // Select last 10 attendance records grouped by date
-        $attendanceTrend = StudentAttendance::selectRaw('DATE(date) as date, count(*) as total')
-            ->groupBy('date')
-            ->orderBy('date')
-            ->limit(10)
-            ->get();
-        // 'total' is number of attendance records on that date (present, absent, late, leave)
+        // 2. Today's Attendance Stats
+        $today = Carbon::today()->toDateString();
+        
+        $attendanceStats = StudentAttendance::whereDate('date', $today)
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
 
-        // ------------------------------
-        // 3) Revenue by month (all months)
-        // ------------------------------
-        // Format paid_date to abbreviated month name (Jan, Feb, etc.)
-        // Sum the paid_amount per month
-        $revenue = FeePayment::selectRaw('DATE_FORMAT(paid_date,"%b") as month, SUM(paid_amount) as total')
+        $present = $attendanceStats['present'] ?? 0;
+        $absent = $attendanceStats['absent'] ?? 0;
+        $leave = $attendanceStats['leave'] ?? 0;
+        
+        $totalMarked = $present + $absent + $leave;
+        $attendancePercent = $totalMarked > 0 ? round(($present / $totalMarked) * 100) : 0;
+
+        // 3. Revenue Chart (Monthly Data for Current Year)
+        $monthlyRevenue = FeePayment::select(
+                DB::raw('MONTH(paid_date) as month'), 
+                DB::raw('SUM(paid_amount) as total')
+            )
+            ->whereYear('paid_date', date('Y'))
             ->groupBy('month')
             ->orderBy('month')
             ->get();
 
-        // ------------------------------
-        // 4) Paid vs unpaid fee challans
-        // ------------------------------
-        $paidCount = FeeChallan::where('status', 'paid')->count();
-        $unpaidCount = FeeChallan::where('status', 'unpaid')->count();
+        // Fill array for 12 months [0, 0, 0...]
+        $revenueChart = array_fill(0, 12, 0);
+        foreach ($monthlyRevenue as $record) {
+            $revenueChart[$record->month - 1] = (int) $record->total;
+        }
 
-        // ------------------------------
-        // 5) List of students with unpaid fees
-        // ------------------------------
-        // Fetch first 10 students who have at least one unpaid fee challan
-        $unpaidStudents = StudentProfile::with('user') // eager load user info (name, email)
-            ->whereHas('feeChallans', function ($q) {
-                $q->where('status', 'unpaid'); // only students with unpaid fees
-            })
-            ->take(10)
-            ->get();
+        // 4. Recent Activities (Merged Feed)
+        // Latest 3 Payments
+        $payments = FeePayment::with('feeChallan.student.user')
+            ->latest()
+            ->take(3)
+            ->get()
+            ->map(function ($p) {
+                return [
+                    'id' => 'pay_' . $p->id,
+                    'title' => 'Fee Received',
+                    'description' => ($p->feeChallan->student->user->name ?? 'Unknown') . " paid $" . number_format($p->paid_amount),
+                    'time' => $p->created_at->diffForHumans(),
+                    'icon' => 'wallet',
+                    'color' => 'bg-emerald-100 text-emerald-600'
+                ];
+            });
 
-        // ------------------------------
-        // 6) Return data as JSON response
-        // ------------------------------
+        // Latest 3 Admissions
+        $admissions = StudentProfile::with('user', 'section.schoolClass')
+            ->latest()
+            ->take(3)
+            ->get()
+            ->map(function ($s) {
+                return [
+                    'id' => 'adm_' . $s->id,
+                    'title' => 'New Admission',
+                    'description' => ($s->user->name ?? 'Unknown') . " enrolled in " . ($s->section->schoolClass->name ?? 'Class'),
+                    'time' => $s->created_at->diffForHumans(),
+                    'icon' => 'user',
+                    'color' => 'bg-blue-100 text-blue-600'
+                ];
+            });
+
+        // Merge, Sort by Date, Take 5
+        $activities = $payments->merge($admissions)->sortByDesc('created_at')->values()->take(5);
+
         return response()->json([
-            'kpis' => [
-                'monthly_revenue' => $monthlyRevenue, // KPI for dashboard
+            'stats' => [
+                'students' => $totalStudents,
+                'staff' => $totalStaff,
+                'classes' => $totalClasses,
+                'revenue' => $totalRevenue
             ],
-            'attendance_trend' => $attendanceTrend, // last 10 attendance counts
-            'revenue_by_month' => $revenue,         // revenue per month
-            'paid_unpaid' => [
-                'paid' => $paidCount,
-                'unpaid' => $unpaidCount,
+            'attendance' => [
+                'present' => $present,
+                'absent' => $absent,
+                'leave' => $leave,
+                'percent' => $attendancePercent
             ],
-            'unpaid_students' => $unpaidStudents,   // table of unpaid students
+            'revenue_chart' => $revenueChart,
+            'recent_activities' => $activities
         ]);
     }
 }

@@ -134,7 +134,7 @@ export default function EditStudent() {
       </button>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Edit Student Profile</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Edit Student Profile</h1>
         <p className="text-slate-500 mt-1">Update information for <span className="font-semibold text-blue-600">{formData.name}</span></p>
       </div>
 
