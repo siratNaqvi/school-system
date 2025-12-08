@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axiosClient from "../../../api/axiosClient"; // FIX: Removed .js extension
+import axiosClient from "../../../api/axiosClient";
 import { 
   Plus, Pencil, Trash2, X, GraduationCap, AlertCircle, User, BookOpen 
 } from "lucide-react";
@@ -22,7 +22,7 @@ export default function SectionManager() {
     class_teacher_id: ""
   });
 
-  // 1. Fetch Data (Separated to prevent one failure breaking everything)
+  // 1. Fetch Data
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -47,15 +47,12 @@ export default function SectionManager() {
     fetchData();
   }, []);
 
-  // --- FILTER LOGIC: Only show teachers who are NOT assigned ---
   const getAvailableTeachers = () => {
-    // Get list of IDs already assigned to OTHER sections
     const assignedTeacherIds = sections
-      .filter(sec => sec.id !== currentId) // Ignore current section if editing
+      .filter(sec => sec.id !== currentId)
       .map(sec => sec.class_teacher_id)
-      .filter(id => id !== null); // Remove nulls
+      .filter(id => id !== null);
 
-    // Return teachers whose ID is NOT in that list
     return teachers.filter(t => !assignedTeacherIds.includes(t.id));
   };
 
@@ -69,6 +66,7 @@ export default function SectionManager() {
       };
 
       if (isEditing) {
+        // FIX: Added backticks (`) around the URL string
         await axiosClient.put(`/admin/sections/${currentId}`, payload);
       } else {
         await axiosClient.post("/admin/sections", payload);
@@ -84,6 +82,7 @@ export default function SectionManager() {
   const handleDelete = async (id) => {
     if (!confirm("Are you sure? This will remove the section.")) return;
     try {
+      // FIX: Added backticks (`) around the URL string
       await axiosClient.delete(`/admin/sections/${id}`);
       fetchData();
     } catch (error) {
@@ -132,7 +131,7 @@ export default function SectionManager() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-in fade-in duration-500">
       
-      {/* Page Header (Reduced Height) */}
+      {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -156,25 +155,25 @@ export default function SectionManager() {
             <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs border-b border-slate-200">
                 <tr>
-                <th className="p-5">Class Level</th>
-                <th className="p-5">Section Name</th>
-                <th className="p-5">Class Teacher</th>
-                <th className="p-5 text-right">Actions</th>
+                <th className="px-6 py-4">Class Level</th>
+                <th className="px-6 py-4">Section Name</th>
+                <th className="px-6 py-4">Class Teacher</th>
+                <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
                 {sections.length > 0 ? sections.map((sec) => (
                 <tr key={sec.id} className="hover:bg-slate-50 transition-colors group">
-                    <td className="p-5 font-medium text-slate-900 flex items-center gap-2">
+                    <td className="px-6 py-4 font-medium text-slate-900 flex items-center gap-2">
                         <BookOpen size={16} className="text-slate-400" />
                         {sec.school_class?.name || <span className="text-red-400">Deleted Class</span>}
                     </td>
-                    <td className="p-5">
+                    <td className="px-6 py-4">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
                             {sec.name}
                         </span>
                     </td>
-                    <td className="p-5">
+                    <td className="px-6 py-4">
                     {sec.class_teacher ? (
                         <div className="flex items-center gap-2">
                             <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
@@ -188,7 +187,7 @@ export default function SectionManager() {
                         </span>
                     )}
                     </td>
-                    <td className="p-5 text-right">
+                    <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2">
                             <button 
                                 onClick={() => openEditModal(sec)}
