@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axiosClient from "../../../api/axiosClient"; // FIX: Removed .js extension
+import axiosClient from "../../../api/axiosClient";
 import { 
   Plus, Pencil, Trash2, X, GraduationCap, AlertCircle, User, BookOpen 
 } from "lucide-react";
@@ -22,24 +22,50 @@ export default function SectionManager() {
     class_teacher_id: ""
   });
 
-  // 1. Fetch Data (Separated to prevent one failure breaking everything)
+  // 1. Fetch Data
   const fetchData = async () => {
     setLoading(true);
+    let secData = [];
+    let classData = [];
+    let teachData = [];
+
     try {
       const secRes = await axiosClient.get("/admin/sections");
-      setSections(secRes.data);
+      secData = secRes.data?.data ?? secRes.data;
     } catch (err) { console.error("Sections failed", err); }
 
     try {
       const classRes = await axiosClient.get("/admin/classes");
-      setClasses(classRes.data);
+      classData = classRes.data?.data ?? classRes.data;
     } catch (err) { console.error("Classes failed", err); }
 
     try {
       const teachRes = await axiosClient.get("/admin/teachers");
-      setTeachers(teachRes.data);
+      teachData = teachRes.data?.data ?? teachRes.data;
+      // Deduplicate teachers by id in case API returns duplicates
+      if (Array.isArray(teachData)) {
+        const uniqueMap = new Map();
+        teachData.forEach(t => {
+          const key = Number(t.id);
+          if (!uniqueMap.has(key)) uniqueMap.set(key, t);
+        });
+        teachData = Array.from(uniqueMap.values());
+      }
     } catch (err) { console.error("Teachers failed", err); }
-    
+
+    // Enrich sections: if API did not include nested `class_teacher`, try to lookup from teachers list
+    const enrichedSections = (secData || []).map(s => {
+      if (s.class_teacher) return s;
+      const tid = s.class_teacher_id ?? s.class_teacher?.id;
+      if (!tid) return s;
+      const found = (teachData || []).find(t => Number(t.id) === Number(tid));
+      if (!found) return s;
+      return { ...s, class_teacher: found };
+    });
+
+    setSections(enrichedSections);
+    setClasses(classData || []);
+    setTeachers(teachData || []);
     setLoading(false);
   };
 
@@ -47,35 +73,78 @@ export default function SectionManager() {
     fetchData();
   }, []);
 
-  // --- FILTER LOGIC: Only show teachers who are NOT assigned ---
   const getAvailableTeachers = () => {
-    // Get list of IDs already assigned to OTHER sections
     const assignedTeacherIds = sections
-      .filter(sec => sec.id !== currentId) // Ignore current section if editing
-      .map(sec => sec.class_teacher_id)
-      .filter(id => id !== null); // Remove nulls
+      .filter(sec => sec.id !== currentId)
+      .map(sec => sec.class_teacher_id ?? sec.class_teacher?.id)
+      .filter(id => id !== null && id !== undefined)
+      .map(id => Number(id));
 
-    // Return teachers whose ID is NOT in that list
-    return teachers.filter(t => !assignedTeacherIds.includes(t.id));
+    // If editing, exclude the current teacher from the available list to avoid duplicate option
+    const currentTeacherId = isEditing && formData.class_teacher_id ? Number(formData.class_teacher_id) : null;
+
+    return teachers.filter(t => {
+      const tid = Number(t.id);
+      if (currentTeacherId !== null && tid === currentTeacherId) return false;
+      return !assignedTeacherIds.includes(tid);
+    });
+  };
+
+  // Helper to produce a readable teacher name from different possible shapes
+  const getTeacherName = (t) => {
+    if (!t) return "Unknown";
+    return t.user?.name || t.name || [t.first_name, t.last_name].filter(Boolean).join(" ") || "Unknown";
+  };
+
+  // Resolve teacher for a section: prefer nested relation, otherwise lookup by id
+  const getSectionTeacher = (sec) => {
+    if (!sec) return null;
+    if (sec.class_teacher) return sec.class_teacher;
+    const id = sec.class_teacher_id ?? sec.class_teacher?.id;
+    if (!id) return null;
+    return teachers.find(t => Number(t.id) === Number(id)) || null;
   };
 
   // 2. Handlers
+  const closeModal = () => {
+    setShowModal(false);
+    setCurrentId(null);
+    setIsEditing(false);
+    setFormData({ name: "", school_class_id: "", class_teacher_id: "" });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const payload = { 
         ...formData, 
-        class_teacher_id: formData.class_teacher_id || null 
+        class_teacher_id: formData.class_teacher_id ? Number(formData.class_teacher_id) : null 
       };
 
+      // Frontend validation: prevent assigning same teacher to multiple sections
+      if (payload.class_teacher_id) {
+        const duplicate = sections.find(s => (
+          Number(s.id) !== Number(currentId) &&
+          Number(s.class_teacher_id ?? s.class_teacher?.id) === Number(payload.class_teacher_id)
+        ));
+
+        if (duplicate) {
+          alert("This teacher is already assigned to another section. Please choose a different teacher.");
+          return;
+        }
+      }
+
       if (isEditing) {
+        // FIX: Added backticks (`) around the URL string
         await axiosClient.put(`/admin/sections/${currentId}`, payload);
       } else {
         await axiosClient.post("/admin/sections", payload);
       }
       
-      setShowModal(false);
-      fetchData(); 
+      // close and reset modal state
+      closeModal();
+      // refresh lists
+      await fetchData();
     } catch (error) {
       alert(error.response?.data?.message || "Operation failed");
     }
@@ -84,6 +153,7 @@ export default function SectionManager() {
   const handleDelete = async (id) => {
     if (!confirm("Are you sure? This will remove the section.")) return;
     try {
+      // FIX: Added backticks (`) around the URL string
       await axiosClient.delete(`/admin/sections/${id}`);
       fetchData();
     } catch (error) {
@@ -94,6 +164,7 @@ export default function SectionManager() {
   const openAddModal = () => {
     setFormData({ name: "", school_class_id: "", class_teacher_id: "" });
     setIsEditing(false);
+    setCurrentId(null);
     setShowModal(true);
   };
 
@@ -101,7 +172,8 @@ export default function SectionManager() {
     setFormData({
       name: sec.name,
       school_class_id: sec.school_class_id,
-      class_teacher_id: sec.class_teacher_id || ""
+      // store as string for controlled select so value types match
+      class_teacher_id: sec.class_teacher_id ? String(sec.class_teacher_id) : ""
     });
     setCurrentId(sec.id);
     setIsEditing(true);
@@ -132,7 +204,7 @@ export default function SectionManager() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-in fade-in duration-500">
       
-      {/* Page Header (Reduced Height) */}
+      {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -156,39 +228,47 @@ export default function SectionManager() {
             <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs border-b border-slate-200">
                 <tr>
-                <th className="p-5">Class Level</th>
-                <th className="p-5">Section Name</th>
-                <th className="p-5">Class Teacher</th>
-                <th className="p-5 text-right">Actions</th>
+                <th className="px-6 py-4">Class Level</th>
+                <th className="px-6 py-4">Section Name</th>
+                <th className="px-6 py-4">Class Teacher</th>
+                <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
                 {sections.length > 0 ? sections.map((sec) => (
                 <tr key={sec.id} className="hover:bg-slate-50 transition-colors group">
-                    <td className="p-5 font-medium text-slate-900 flex items-center gap-2">
+                    <td className="px-6 py-4 font-medium text-slate-900 flex items-center gap-2">
                         <BookOpen size={16} className="text-slate-400" />
                         {sec.school_class?.name || <span className="text-red-400">Deleted Class</span>}
                     </td>
-                    <td className="p-5">
+                    <td className="px-6 py-4">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
                             {sec.name}
                         </span>
                     </td>
-                    <td className="p-5">
-                    {sec.class_teacher ? (
-                        <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
-                                {sec.class_teacher.user?.name?.charAt(0)}
+                    <td className="px-6 py-4">
+                      {(() => {
+                        const teacher = getSectionTeacher(sec);
+                        if (teacher) {
+                          const name = getTeacherName(teacher);
+                          return (
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                {name?.charAt(0)}
+                              </div>
+                              <span className="text-slate-700 font-medium">{name}</span>
                             </div>
-                            <span className="text-slate-700 font-medium">{sec.class_teacher.user?.name}</span>
-                        </div>
-                    ) : (
-                        <span className="text-slate-400 italic text-xs flex items-center gap-1">
+                          );
+                        }
+
+                        return (
+                          <span className="text-slate-400 italic text-xs flex items-center gap-1">
                             <AlertCircle size={12}/> Unassigned
-                        </span>
-                    )}
+                          </span>
+                        );
+                      })()}
                     </td>
-                    <td className="p-5 text-right">
+                    <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2">
                             <button 
                                 onClick={() => openEditModal(sec)}
@@ -228,7 +308,7 @@ export default function SectionManager() {
               <h3 className="font-bold text-lg text-slate-800">
                 {isEditing ? "Edit Section" : "Create New Section"}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 transition">
+              <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 transition">
                 <X size={20} />
               </button>
             </div>
@@ -246,7 +326,7 @@ export default function SectionManager() {
                 >
                     <option value="">Select Class...</option>
                     {classes.map(cls => (
-                        <option key={cls.id} value={cls.id}>{cls.name}</option>
+                      <option key={cls.id} value={String(cls.id)}>{cls.name}</option>
                     ))}
                 </select>
               </div>
@@ -275,17 +355,22 @@ export default function SectionManager() {
                     <option value="">-- Unassigned --</option>
                     
                     {/* Show currently assigned teacher first (if editing) */}
-                    {isEditing && teachers.find(t => t.id === parseInt(formData.class_teacher_id)) && (
-                       <option value={formData.class_teacher_id}>
-                          {teachers.find(t => t.id === parseInt(formData.class_teacher_id))?.user?.name} (Current)
-                       </option>
+                    {isEditing && formData.class_teacher_id !== "" && (
+                      (() => {
+                        const current = teachers.find(t => Number(t.id) === Number(formData.class_teacher_id));
+                        return current ? (
+                          <option value={String(current.id)}>
+                            {getTeacherName(current)} (Current)
+                          </option>
+                        ) : null;
+                      })()
                     )}
 
                     {/* Show only AVAILABLE teachers */}
                     {getAvailableTeachers().map(t => (
-                        <option key={t.id} value={t.id}>
-                            {t.user?.name} ({t.designation})
-                        </option>
+                      <option key={t.id} value={String(t.id)}>
+                        {getTeacherName(t)}{t.designation ? ` (${t.designation})` : null}
+                      </option>
                     ))}
                 </select>
                 <p className="text-[10px] text-slate-400 mt-1 ml-1">
@@ -296,7 +381,7 @@ export default function SectionManager() {
               <div className="flex gap-3 pt-4">
                 <button 
                     type="button" 
-                    onClick={() => setShowModal(false)}
+                    onClick={closeModal}
                     className="flex-1 py-2.5 bg-white border border-slate-200 text-slate-600 font-medium rounded-xl hover:bg-slate-50 transition"
                 >
                   Cancel
