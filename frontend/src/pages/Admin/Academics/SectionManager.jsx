@@ -76,6 +76,7 @@ export default function SectionManager() {
   const getAvailableTeachers = () => {
     const assignedTeacherIds = sections
       .filter(sec => sec.id !== currentId)
+<<<<<<< HEAD
       .map(sec => sec.class_teacher_id ?? sec.class_teacher?.id)
       .filter(id => id !== null && id !== undefined)
       .map(id => Number(id));
@@ -103,6 +104,12 @@ export default function SectionManager() {
     const id = sec.class_teacher_id ?? sec.class_teacher?.id;
     if (!id) return null;
     return teachers.find(t => Number(t.id) === Number(id)) || null;
+=======
+      .map(sec => sec.class_teacher_id)
+      .filter(id => id !== null);
+
+    return teachers.filter(t => !assignedTeacherIds.includes(t.id));
+>>>>>>> d3ee93fab28e56ce395cf7e977b3e837437d570b
   };
 
   // 2. Handlers
@@ -247,6 +254,7 @@ export default function SectionManager() {
                         </span>
                     </td>
                     <td className="px-6 py-4">
+<<<<<<< HEAD
                       {(() => {
                         const teacher = getSectionTeacher(sec);
                         if (teacher) {
@@ -257,6 +265,12 @@ export default function SectionManager() {
                                 {name?.charAt(0)}
                               </div>
                               <span className="text-slate-700 font-medium">{name}</span>
+=======
+                    {sec.class_teacher ? (
+                        <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                {sec.class_teacher.user?.name?.charAt(0)}
+>>>>>>> d3ee93fab28e56ce395cf7e977b3e837437d570b
                             </div>
                           );
                         }
