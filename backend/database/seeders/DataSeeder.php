@@ -51,14 +51,14 @@ class DataSeeder extends Seeder
         $this->command->info('Admin ensured: admin@school.com / password');
 
         // ------------------------------
-        // 2) Create Classes (Grade 1 to 5)
+        // 2) Create Classes (Grade 1 to 10)
         // ------------------------------
         $classes = [];
-        for ($i = 1; $i <= 5; $i++) {
+        for ($i = 1; $i <= 10; $i++) {
             // Ensure class exists, otherwise create it
             $classes[$i] = SchoolClass::firstOrCreate(['name' => "Grade $i"]);
         }
-        $this->command->info('Created Grades 1..5');
+        $this->command->info('Created Grades 1..10');
 
         // ------------------------------
         // 3) Create Sections A & B for each class
@@ -76,7 +76,7 @@ class DataSeeder extends Seeder
                 'school_class_id' => $cls->id,
             ]);
         }
-        $this->command->info('Created Sections A & B');
+        $this->command->info('Created Sections A & B for Grades 1..10 (20 sections total)');
 
         // ------------------------------
         // 4) Create Teachers and Staff Profiles
@@ -84,7 +84,8 @@ class DataSeeder extends Seeder
         $teacherProfileIds = []; // Keep track of created teacher IDs
         $subjects = ['Math','Science','English','Computer','Physics','Chemistry','Biology','Urdu','Islamiyat','History','Arts'];
 
-        for ($t = 1; $t <= 20; $t++) {
+        // Create 15 teachers for testing (distinct staff members)
+        for ($t = 1; $t <= 15; $t++) {
             // Create a staff user
             $u = User::firstOrCreate(
                 ['email' => "seeded_teacher{$t}@school.com"],
@@ -109,15 +110,21 @@ class DataSeeder extends Seeder
 
             $teacherProfileIds[] = $sp->id; // Save teacher ID
         }
+        // Assign first 15 teachers to the first 15 sections (leave remaining 5 unassigned)
+        // Build a flat ordered list of section models (Grade1 A, Grade1 B, Grade2 A, ...)
+        $flatSections = [];
+        foreach ($classes as $classIndex => $cls) {
+            foreach (['A', 'B'] as $sectionKey) {
+                $flatSections[] = $sections[$classIndex][$sectionKey];
+            }
+        }
 
-        // Assign first two teachers as class teachers for Grade 5 sections
-        if (isset($teacherProfileIds[0])) {
-            $sections[5]['A']->update(['class_teacher_id' => $teacherProfileIds[0]]);
+        // Assign one teacher per section for the first 15 sections
+        for ($i = 0; $i < count($teacherProfileIds) && $i < count($flatSections); $i++) {
+            $flatSections[$i]->update(['class_teacher_id' => $teacherProfileIds[$i]]);
         }
-        if (isset($teacherProfileIds[1])) {
-            $sections[5]['B']->update(['class_teacher_id' => $teacherProfileIds[1]]);
-        }
-        $this->command->info('Created 20 teachers + staff_profiles');
+
+        $this->command->info('Created 15 teachers + staff_profiles and assigned them to 15 of 20 sections (5 left unassigned)');
 
         // ------------------------------
         // 5) Create Students and StudentProfiles
@@ -141,7 +148,7 @@ class DataSeeder extends Seeder
             );
 
             // Assign student to a class and section
-            $classIndex = (($i - 1) % 5) + 1;
+            $classIndex = (($i - 1) % count($classes)) + 1;
             $sectionKey = ($i % 2 === 0) ? 'A' : 'B';
 
             // Generate unique admission number based on user_id

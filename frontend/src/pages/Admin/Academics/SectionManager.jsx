@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axiosClient from "../../../api/axiosClient";
+import axiosClient from "../../../api/axiosClient"; // FIX: Removed .js extension for better compatibility
 import { 
   Plus, Pencil, Trash2, X, GraduationCap, AlertCircle, User, BookOpen 
 } from "lucide-react";
@@ -25,6 +25,7 @@ export default function SectionManager() {
   // 1. Fetch Data
   const fetchData = async () => {
     setLoading(true);
+<<<<<<< HEAD
     let secData = [];
     let classData = [];
     let teachData = [];
@@ -66,6 +67,41 @@ export default function SectionManager() {
     setSections(enrichedSections);
     setClasses(classData || []);
     setTeachers(teachData || []);
+=======
+
+    // Use Promise.allSettled so one failure doesn't break the whole page
+    const [secResult, classResult, teachResult] = await Promise.allSettled([
+      axiosClient.get("/admin/sections"),
+      axiosClient.get("/admin/classes"),
+      axiosClient.get("/admin/teachers")
+    ]);
+
+    // Handle Sections
+    if (secResult.status === 'fulfilled') {
+      const data = secResult.value.data;
+      // Handle Laravel's paginate() response (data.data) or simple get() (data)
+      setSections(Array.isArray(data) ? data : (data.data || []));
+    } else {
+      console.error("Failed to load sections:", secResult.reason);
+    }
+
+    // Handle Classes
+    if (classResult.status === 'fulfilled') {
+      const data = classResult.value.data;
+      setClasses(Array.isArray(data) ? data : (data.data || []));
+    } else {
+      console.error("Failed to load classes:", classResult.reason);
+    }
+
+    // Handle Teachers
+    if (teachResult.status === 'fulfilled') {
+      const data = teachResult.value.data;
+      setTeachers(Array.isArray(data) ? data : (data.data || []));
+    } else {
+      console.error("Failed to load teachers:", teachResult.reason);
+    }
+
+>>>>>>> temp-sidebar-fix
     setLoading(false);
   };
 
@@ -73,8 +109,11 @@ export default function SectionManager() {
     fetchData();
   }, []);
 
+  // --- FILTER LOGIC: Enforce One-Teacher-Per-Section ---
   const getAvailableTeachers = () => {
+    // 1. Find IDs of teachers assigned to OTHER sections
     const assignedTeacherIds = sections
+<<<<<<< HEAD
       .filter(sec => sec.id !== currentId)
 <<<<<<< HEAD
       .map(sec => sec.class_teacher_id ?? sec.class_teacher?.id)
@@ -110,6 +149,23 @@ export default function SectionManager() {
 
     return teachers.filter(t => !assignedTeacherIds.includes(t.id));
 >>>>>>> d3ee93fab28e56ce395cf7e977b3e837437d570b
+=======
+      .filter(sec => sec.id !== currentId) // Ignore the section we are currently editing
+      .map(sec => Number(sec.class_teacher_id))
+      .filter(id => id > 0);
+
+    // 2. Filter the main teachers list
+    return teachers.filter(t => {
+      // 't.id' is the StaffProfile ID
+      return !assignedTeacherIds.includes(Number(t.id));
+    });
+  };
+
+  // Helper to safely get teacher name
+  const getTeacherName = (staffProfile) => {
+      if (!staffProfile || !staffProfile.user) return "Unknown";
+      return staffProfile.user.name;
+>>>>>>> temp-sidebar-fix
   };
 
   // 2. Handlers
@@ -125,6 +181,10 @@ export default function SectionManager() {
     try {
       const payload = { 
         ...formData, 
+<<<<<<< HEAD
+=======
+        // Send null if empty string selected
+>>>>>>> temp-sidebar-fix
         class_teacher_id: formData.class_teacher_id ? Number(formData.class_teacher_id) : null 
       };
 
@@ -142,7 +202,6 @@ export default function SectionManager() {
       }
 
       if (isEditing) {
-        // FIX: Added backticks (`) around the URL string
         await axiosClient.put(`/admin/sections/${currentId}`, payload);
       } else {
         await axiosClient.post("/admin/sections", payload);
@@ -160,7 +219,6 @@ export default function SectionManager() {
   const handleDelete = async (id) => {
     if (!confirm("Are you sure? This will remove the section.")) return;
     try {
-      // FIX: Added backticks (`) around the URL string
       await axiosClient.delete(`/admin/sections/${id}`);
       fetchData();
     } catch (error) {
@@ -178,8 +236,13 @@ export default function SectionManager() {
   const openEditModal = (sec) => {
     setFormData({
       name: sec.name,
+<<<<<<< HEAD
       school_class_id: sec.school_class_id,
       // store as string for controlled select so value types match
+=======
+      // Ensure school_class_id is a string to match select options
+      school_class_id: sec.school_class_id ? String(sec.school_class_id) : "",
+>>>>>>> temp-sidebar-fix
       class_teacher_id: sec.class_teacher_id ? String(sec.class_teacher_id) : ""
     });
     setCurrentId(sec.id);
@@ -190,7 +253,7 @@ export default function SectionManager() {
   if (loading) return (
     <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-pulse">
         {/* Header Skeleton */}
-        <div className="flex justify-between items-center h-12">
+        <div className="flex justify-between items-center h-16 bg-white rounded-xl border border-slate-200 p-4">
             <div className="h-8 w-48 bg-slate-200 rounded-lg"></div>
             <div className="h-10 w-32 bg-slate-200 rounded-lg"></div>
         </div>
@@ -211,15 +274,16 @@ export default function SectionManager() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 font-sans text-slate-800 pb-12 animate-in fade-in duration-500">
       
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Page Header (Compact) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <div className="p-1.5 bg-indigo-600 rounded-lg text-white shadow-sm">
-                <GraduationCap size={20} />
+                <GraduationCap size={18} />
             </div>
             Section Management
           </h1>
+          <p className="text-slate-500 text-xs mt-1 ml-9">Organize classes and assign teachers.</p>
         </div>
         <button 
           onClick={openAddModal}
@@ -235,24 +299,25 @@ export default function SectionManager() {
             <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs border-b border-slate-200">
                 <tr>
-                <th className="px-6 py-4">Class Level</th>
-                <th className="px-6 py-4">Section Name</th>
-                <th className="px-6 py-4">Class Teacher</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="p-5">Class Level</th>
+                <th className="p-5">Section Name</th>
+                <th className="p-5">Class Teacher</th>
+                <th className="p-5 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
                 {sections.length > 0 ? sections.map((sec) => (
                 <tr key={sec.id} className="hover:bg-slate-50 transition-colors group">
-                    <td className="px-6 py-4 font-medium text-slate-900 flex items-center gap-2">
+                    <td className="p-5 font-medium text-slate-900 flex items-center gap-2">
                         <BookOpen size={16} className="text-slate-400" />
                         {sec.school_class?.name || <span className="text-red-400">Deleted Class</span>}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="p-5">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
                             {sec.name}
                         </span>
                     </td>
+<<<<<<< HEAD
                     <td className="px-6 py-4">
 <<<<<<< HEAD
                       {(() => {
@@ -277,12 +342,24 @@ export default function SectionManager() {
 
                         return (
                           <span className="text-slate-400 italic text-xs flex items-center gap-1">
+=======
+                    <td className="p-5">
+                    {sec.class_teacher ? (
+                        <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                {getTeacherName(sec.class_teacher).charAt(0)}
+                            </div>
+                            <span className="text-slate-700 font-medium">{getTeacherName(sec.class_teacher)}</span>
+                        </div>
+                    ) : (
+                        <span className="text-slate-400 italic text-xs flex items-center gap-1">
+>>>>>>> temp-sidebar-fix
                             <AlertCircle size={12}/> Unassigned
                           </span>
                         );
                       })()}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="p-5 text-right">
                         <div className="flex justify-end gap-2">
                             <button 
                                 onClick={() => openEditModal(sec)}
@@ -340,7 +417,11 @@ export default function SectionManager() {
                 >
                     <option value="">Select Class...</option>
                     {classes.map(cls => (
+<<<<<<< HEAD
                       <option key={cls.id} value={String(cls.id)}>{cls.name}</option>
+=======
+                        <option key={cls.id} value={String(cls.id)}>{cls.name}</option>
+>>>>>>> temp-sidebar-fix
                     ))}
                 </select>
               </div>
@@ -368,6 +449,7 @@ export default function SectionManager() {
                 >
                     <option value="">-- Unassigned --</option>
                     
+<<<<<<< HEAD
                     {/* Show currently assigned teacher first (if editing) */}
                     {isEditing && formData.class_teacher_id !== "" && (
                       (() => {
@@ -378,17 +460,30 @@ export default function SectionManager() {
                           </option>
                         ) : null;
                       })()
+=======
+                    {/* Show current teacher if editing so they don't disappear from the list */}
+                    {isEditing && formData.class_teacher_id && teachers.find(t => Number(t.id) === Number(formData.class_teacher_id)) && (
+                       <option value={formData.class_teacher_id}>
+                          {getTeacherName(teachers.find(t => Number(t.id) === Number(formData.class_teacher_id)))} (Current)
+                       </option>
+>>>>>>> temp-sidebar-fix
                     )}
 
                     {/* Show only AVAILABLE teachers */}
                     {getAvailableTeachers().map(t => (
+<<<<<<< HEAD
                       <option key={t.id} value={String(t.id)}>
                         {getTeacherName(t)}{t.designation ? ` (${t.designation})` : null}
                       </option>
+=======
+                        <option key={t.id} value={String(t.id)}>
+                            {getTeacherName(t)} {t.designation ? `(${t.designation})` : ''}
+                        </option>
+>>>>>>> temp-sidebar-fix
                     ))}
                 </select>
                 <p className="text-[10px] text-slate-400 mt-1 ml-1">
-                   *Only unassigned teachers are shown.
+                   *Teachers assigned to other sections are hidden.
                 </p>
               </div>
 

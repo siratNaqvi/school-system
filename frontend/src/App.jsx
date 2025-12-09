@@ -3,8 +3,8 @@ import { AuthProvider } from "./context/AuthContext";
 
 // --- LAYOUTS ---
 import AdminLayout from "./layouts/AdminLayout";
-const StaffLayout = () => <div className="p-4">Staff Layout <Outlet/></div>;
-const StudentLayout = () => <div className="p-4">Student Layout <Outlet/></div>;
+import StaffLayout from "./layouts/StaffLayout";
+import StudentLayout from "./layouts/StudentLayout";
 
 // --- PAGES ---
 import Login from "./pages/Auth/Login";
