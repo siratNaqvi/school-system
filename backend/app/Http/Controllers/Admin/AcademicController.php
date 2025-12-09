@@ -16,14 +16,12 @@ class AcademicController extends Controller
      */
     public function index()
     {
-        // 'sections' refers to the hasMany relationship in SchoolClass model
-        // We use eager loading (with) to get sections efficiently
         $classes = SchoolClass::with('sections')->get();
         return response()->json($classes);
     }
 
     /**
-     * Create a new Class (e.g., "Grade 10")
+     * Create a new Class
      */
     public function storeClass(Request $request)
     {
@@ -59,6 +57,10 @@ class AcademicController extends Controller
     public function destroyClass($id)
     {
         $class = SchoolClass::findOrFail($id);
+        // Optional: Check if class has sections before deleting
+        if($class->sections()->exists()){
+            return response()->json(['message' => 'Cannot delete class with active sections'], 422);
+        }
         $class->delete();
 
         return response()->json(['message' => 'Class deleted successfully']);
@@ -69,37 +71,72 @@ class AcademicController extends Controller
      */
     public function getSections()
     {
-        $sections = Section::with('schoolClass')->get();
+        // Assuming relationship 'classTeacher' exists in Section model pointing to StaffProfile
+        $sections = Section::with(['schoolClass', 'classTeacher.user'])->latest()->get();
         return response()->json($sections);
     }
 
     /**
-     * Create a new Section (e.g., "Section A" for Grade 10)
+     * Helper: Resolve User ID to Staff ID and Check Availability
+     */
+    private function resolveAndValidateTeacher($userId, $ignoreSectionId = null)
+    {
+        if (!$userId) return null;
+
+        $user = User::findOrFail($userId);
+        $staffProfile = StaffProfile::where('user_id', $user->id)->first();
+
+        if (!$staffProfile) {
+            abort(422, 'Selected user is not a staff member');
+        }
+
+        // CHECK: Is this staff member already assigned to a section?
+        $query = Section::where('class_teacher_id', $staffProfile->id);
+
+        // If updating, ignore the current section (allow keeping the same teacher)
+        if ($ignoreSectionId) {
+            $query->where('id', '!=', $ignoreSectionId);
+        }
+
+        if ($query->exists()) {
+            abort(422, 'This teacher is already assigned to another section.');
+        }
+
+        return $staffProfile->id;
+    }
+
+    /**
+     * Create a new Section
      */
     public function storeSection(Request $request)
     {
         $request->validate([
             'name' => 'required|string',
-            'school_class_id' => 'required|exists:school_classes,id'
+            'school_class_id' => 'required|exists:school_classes,id',
+            'class_teacher_id' => 'nullable|exists:users,id' // Input is User ID
         ]);
 
-        // Check if section already exists for this specific class to prevent duplicates like "Section A" twice in "Grade 10"
+        // 1. Check Duplicate Name in Class
         $exists = Section::where('school_class_id', $request->school_class_id)
-                        ->where('name', $request->name)
-                        ->exists();
+                         ->where('name', $request->name)
+                         ->exists();
 
         if ($exists) {
             return response()->json(['message' => 'Section already exists in this class'], 422);
         }
 
+        // 2. Resolve User ID -> StaffProfile ID and Check Uniqueness
+        $staffProfileId = $this->resolveAndValidateTeacher($request->class_teacher_id);
+
         $section = Section::create([
             'name' => $request->name,
-            'school_class_id' => $request->school_class_id
+            'school_class_id' => $request->school_class_id,
+            'class_teacher_id' => $staffProfileId
         ]);
 
         return response()->json([
             'message' => 'Section added successfully',
-            'section' => $section
+            'section' => $section->load(['schoolClass', 'classTeacher.user'])
         ]);
     }
 
@@ -109,19 +146,35 @@ class AcademicController extends Controller
     public function updateSection(Request $request, $id)
     {
         $section = Section::findOrFail($id);
+        
         $request->validate([
             'name' => 'required|string',
-            'school_class_id' => 'required|exists:school_classes,id'
+            'school_class_id' => 'required|exists:school_classes,id',
+            'class_teacher_id' => 'nullable|exists:users,id'
         ]);
+
+        // 1. Check Duplicate Name (Excluding self)
+        $exists = Section::where('school_class_id', $request->school_class_id)
+                         ->where('name', $request->name)
+                         ->where('id', '!=', $id)
+                         ->exists();
+
+        if ($exists) {
+            return response()->json(['message' => 'Section name already taken in this class'], 422);
+        }
+
+        // 2. Resolve User ID -> StaffProfile ID and Check Uniqueness (Excluding self)
+        $staffProfileId = $this->resolveAndValidateTeacher($request->class_teacher_id, $id);
 
         $section->update([
             'name' => $request->name,
-            'school_class_id' => $request->school_class_id
+            'school_class_id' => $request->school_class_id,
+            'class_teacher_id' => $staffProfileId
         ]);
 
         return response()->json([
             'message' => 'Section updated successfully',
-            'section' => $section
+            'section' => $section->load(['schoolClass', 'classTeacher.user'])
         ]);
     }
 
@@ -141,20 +194,11 @@ class AcademicController extends Controller
      */
     public function getTeachers()
     {
-        $teachers = User::with('staffProfile')
-            ->where('role', 'staff')
-            ->where('is_active', true)
-            ->get()
-            ->map(function ($teacher) {
-                return [
-                    'id' => $teacher->id,
-                    'name' => $teacher->name,
-                    'email' => $teacher->email,
-                    'role' => $teacher->role
-                ];
-            });
+        // Ensure we load the staffProfile so we can match IDs if needed on frontend
+        $teachers = User::whereHas('roles', function($query) {
+            $query->where('name', 'staff');
+        })->with('staffProfile')->get();
 
         return response()->json($teachers);
     }
 }
-

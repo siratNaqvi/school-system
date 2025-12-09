@@ -185,11 +185,6 @@ export default function Login() {
                         </>
                     )}
                 </button>
-                
-                {/* Optional Helper Text */}
-                <p className="text-center text-sm text-slate-500">
-                    Having trouble? <a href="#" className="font-semibold text-blue-600 hover:text-blue-500 hover:underline">Contact IT Support</a>
-                </p>
             </div>
 
           </form>

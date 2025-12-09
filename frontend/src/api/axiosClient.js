@@ -21,6 +21,7 @@ axiosClient.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem("ACCESS_TOKEN");
+      window.location.href = '/login'; // Optional: Redirect to login
     }
     throw error;
   }

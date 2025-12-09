@@ -13,11 +13,14 @@ class Section extends Model
 
     // --- RELATIONSHIPS (Must exist for API to work) ---
 
+    // 1. Link to School Class
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class);
     }
 
+    // 2. Link to Teacher (StaffProfile)
+    // Function name 'classTeacher' matches the controller's with('classTeacher')
     public function classTeacher()
     {
         return $this->belongsTo(StaffProfile::class, 'class_teacher_id');
