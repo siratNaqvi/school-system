@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import axiosClient from "../api/axiosClient"; // FIX: Standard import without extension
+import axiosClient from "../api/axiosClient";
 
 const AuthContext = createContext({
   user: null,
   token: null,
+  loadingUser: true,
   login: (email, password) => {},
   logout: () => {},
 });
@@ -11,8 +12,8 @@ const AuthContext = createContext({
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("ACCESS_TOKEN"));
+  const [loadingUser, setLoadingUser] = useState(true);
 
-  // Function to handle Login
   const login = async (email, password) => {
     try {
       const response = await axiosClient.post("/auth/login", { email, password });
@@ -33,24 +34,34 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Function to handle Logout
   const logout = () => {
-      setUser(null);
-      setToken(null);
-      localStorage.removeItem("ACCESS_TOKEN");
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem("ACCESS_TOKEN");
   };
 
-  // On Page Load: Check if we are already logged in
   useEffect(() => {
-    if (token) {
-        axiosClient.get('/auth/me')
-            .then(({ data }) => setUser(data))
-            .catch(() => logout());
-    }
+    const checkAuth = async () => {
+      const storedToken = localStorage.getItem("ACCESS_TOKEN");
+      
+      if (storedToken) {
+        setToken(storedToken);
+        try {
+          const { data } = await axiosClient.post('/auth/me');
+          setUser(data);
+        } catch (error) {
+          console.error("Auth check failed:", error);
+          logout();
+        }
+      }
+      setLoadingUser(false);
+    };
+
+    checkAuth();
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, loadingUser, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

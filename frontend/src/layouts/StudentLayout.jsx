@@ -1,11 +1,12 @@
 import { Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Sidebar from "../components/Sidebar";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 export default function StudentLayout() {
   const { token, user, loadingUser } = useAuth();
 
-  if (loadingUser) return <div>Loading...</div>;
+  if (loadingUser) return <LoadingSkeleton />;
   if (!token || !user) return <Navigate to="/login" replace />;
   if (user.role !== "student") return <Navigate to={`/${user.role}/dashboard`} replace />;
 

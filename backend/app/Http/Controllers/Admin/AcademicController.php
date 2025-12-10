@@ -194,10 +194,9 @@ class AcademicController extends Controller
      */
     public function getTeachers()
     {
-        // Ensure we load the staffProfile so we can match IDs if needed on frontend
-        $teachers = User::whereHas('roles', function($query) {
-            $query->where('name', 'staff');
-        })->with('staffProfile')->get();
+        $teachers = User::where('role', 'staff')
+            ->with('staffProfile')
+            ->get();
 
         return response()->json($teachers);
     }
