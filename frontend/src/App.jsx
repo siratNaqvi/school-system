@@ -8,6 +8,7 @@ import StudentLayout from "./layouts/StudentLayout";
 
 // --- PAGES ---
 import Login from "./pages/Auth/Login";
+import ChangePassword from "./pages/Auth/ChangePassword"; // Added Import
 import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
@@ -44,6 +45,9 @@ function App() {
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="activities" element={<ActivityList />} />
             
+            {/* Added Change Password Route */}
+            <Route path="change-password" element={<ChangePassword />} />
+
             {/* Classes: Both routes load ClassManager (Modal handles /add) */}
             <Route path="classes" element={<ClassManager />} />
             <Route path="classes/add" element={<ClassManager />} />
@@ -75,6 +79,10 @@ function App() {
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StaffDashboard />} />
+            
+            {/* Added Change Password Route */}
+            <Route path="change-password" element={<ChangePassword />} />
+
             <Route path="profile" element={<DummyPage title="View Profile" />} />
             <Route path="profile/edit" element={<DummyPage title="Edit Profile" />} />
             <Route path="sections" element={<DummyPage title="Manage Sections" />} />
@@ -87,6 +95,10 @@ function App() {
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
+            
+            {/* Added Change Password Route */}
+            <Route path="change-password" element={<ChangePassword />} />
+
             <Route path="profile" element={<DummyPage title="View Profile" />} />
             <Route path="profile/edit" element={<DummyPage title="Edit Profile" />} />
             <Route path="courses" element={<DummyPage title="Courses" />} />

@@ -9,14 +9,12 @@ import {
   CreditCard,
   FileText,
   Settings,
-  LogOut,
   ChevronDown,
 } from "lucide-react";
-// FIX: Added .jsx extension to resolve build error
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/AuthContext";
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { logout, user } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
   const [openSubmenus, setOpenSubmenus] = useState({});
 
@@ -26,7 +24,6 @@ export default function Sidebar({ isOpen, onClose }) {
   const MENU_ITEMS = {
     admin: [
       { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
-
       {
         name: "Classes",
         icon: <BookOpen size={18} />,
@@ -43,7 +40,6 @@ export default function Sidebar({ isOpen, onClose }) {
           { name: "Add Section", path: "/admin/sections/add" },
         ],
       },
-
       {
         name: "Staff",
         icon: <Users size={18} />,
@@ -54,18 +50,15 @@ export default function Sidebar({ isOpen, onClose }) {
           { name: "Salary Records", path: "/admin/staff/salary" },
         ],
       },
-
       {
         name: "Students",
         icon: <GraduationCap size={18} />,
         submenu: [
-          // --- UPDATED: Changed Name and Path ---
           { name: "Register Student", path: "/admin/students/register" },
           { name: "Student List", path: "/admin/students/list" },
           { name: "Attendance", path: "/admin/students/attendance" },
         ],
       },
-
       {
         name: "Fee Module",
         icon: <CreditCard size={18} />,
@@ -116,17 +109,17 @@ export default function Sidebar({ isOpen, onClose }) {
 
   return (
     <div
-      className={`fixed top-0 left-0 h-full bg-gray-900 text-white z-50 shadow-xl transition-all duration-300 
-      ${isOpen ? "w-64" : "w-64 md:w-64"} flex flex-col`}
+      className={`fixed top-0 left-0 h-full w-64 bg-gray-900 text-white z-50 shadow-xl transition-transform duration-300 ease-in-out flex flex-col
+      ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
     >
       {/* Brand */}
-      <div className="p-5 text-xl font-bold border-b border-gray-800 flex items-center gap-2">
+      <div className="p-5 text-xl font-bold border-b border-gray-800 flex items-center gap-2 h-16">
         <GraduationCap className="text-blue-500" />
         <span>School<span className="text-blue-500">MS</span></span>
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 p-3 overflow-y-auto space-y-1">
+      <nav className="flex-1 p-3 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-gray-700">
         {menuItems.map((item) => {
           const isActive = item.path && location.pathname === item.path;
           return (
@@ -135,27 +128,27 @@ export default function Sidebar({ isOpen, onClose }) {
               {item.submenu ? (
                 <>
                   <button
-                    className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md
+                    className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md transition-colors
                     ${openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"}`}
                     onClick={() => toggleSubmenu(item.name)}
                   >
                     <div className="flex items-center gap-2">{item.icon} {item.name}</div>
                     <ChevronDown
                       size={16}
-                      className={`transition-transform ${openSubmenus[item.name] ? "rotate-180" : ""}`}
+                      className={`transition-transform duration-200 ${openSubmenus[item.name] ? "rotate-180" : ""}`}
                     />
                   </button>
 
                   {openSubmenus[item.name] && (
-                    <div className="ml-6 mt-1 space-y-1">
+                    <div className="ml-6 mt-1 space-y-1 border-l border-gray-700 pl-2">
                       {item.submenu.map((sub) => (
                         <Link
                           key={sub.path}
                           to={sub.path}
-                          className={`block text-xs px-3 py-2 rounded-md
+                          className={`block text-xs px-3 py-2 rounded-md transition-colors
                           ${
                             location.pathname === sub.path
-                              ? "bg-blue-600 text-white"
+                              ? "bg-blue-600 text-white font-medium"
                               : "text-gray-400 hover:bg-gray-800 hover:text-white"
                           }`}
                         >
@@ -168,8 +161,8 @@ export default function Sidebar({ isOpen, onClose }) {
               ) : (
                 <Link
                   to={item.path}
-                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md
-                  ${isActive ? "bg-blue-600 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors
+                  ${isActive ? "bg-blue-600 text-white font-medium" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
                 >
                   {item.icon} {item.name}
                 </Link>
@@ -178,16 +171,8 @@ export default function Sidebar({ isOpen, onClose }) {
           );
         })}
       </nav>
-
-      {/* Logout */}
-      <div className="p-4 border-t border-gray-800">
-        <button
-          className="w-full flex gap-2 items-center px-3 py-2 text-sm text-red-400 rounded-md hover:bg-gray-800"
-          onClick={logout}
-        >
-          <LogOut size={18} /> Logout
-        </button>
-      </div>
+      
+      {/* Logout button removed as requested */}
     </div>
   );
 }
