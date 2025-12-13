@@ -62,8 +62,10 @@ export default function AttendanceList() {
       {/* Header + Date Picker */}
       <div className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Users size={24} /> Attendance List
+          <Users size={24} /> {/* Existing icon */}
+          <span>Attendance List</span>
         </h1>
+
         <div className="flex items-center gap-2">
           <Calendar size={20} />
           <input

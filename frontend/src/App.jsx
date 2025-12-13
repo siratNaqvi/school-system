@@ -29,6 +29,9 @@ import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
 import AddStaff from "./pages/Admin/Staff/AddStaff"; 
+import MarkStaffAttendance from "./pages/Admin/Staff/MarkStaffAttendance";
+import StaffAttendanceList from "./pages/Admin/Staff/StaffAttendanceList";
+import AdminStaffSalary from "./pages/Admin/Staff/AdminStaffSalary";
 
 // --- FEE MODULE ---
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
@@ -49,7 +52,7 @@ import StaffEditProfile from "./pages/Staff/Profile/EditProfile";
 import SectionList from "./pages/Staff/Sections/SectionList";
 import StudentListStaff from "./pages/Staff/Students/StudentList";
 import Salary from "./pages/Staff/Salary/Salary";
-import MarkAttendance from "./pages/Staff/Students/MarkAttendance"; 
+import MarkAttendance from "./pages/Staff/Students/MarkAttendance";
 import StudentAttendanceList from "./pages/Staff/Students/AttendanceList";
 
 // --- DUMMY PAGE (For incomplete features) ---
@@ -96,8 +99,9 @@ function App() {
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
-            <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
-            <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
+            <Route path="staff/attendance" element={<MarkStaffAttendance />} />
+            <Route path="staff/attendance-list" element={<StaffAttendanceList />} />
+            <Route path="staff/salary" element={<AdminStaffSalary />} />
             
             {/* Fee Management */}
             <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />

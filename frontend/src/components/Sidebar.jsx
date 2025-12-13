@@ -48,7 +48,8 @@ export default function Sidebar({ isOpen }) {
         submenu: [
           { name: "Add Staff", path: "/admin/staff/add" },
           { name: "Manage Staff", path: "/admin/staff/manage" },
-          { name: "Staff Attendance", path: "/admin/staff/attendance" },
+        { name: "Mark Attendance", path: "/admin/staff/attendance" }, // ✅ UPDATED
+    { name: "Attendance Records", path: "/admin/staff/attendance-list" }, // ✅ ADD THIS
           { name: "Salary Records", path: "/admin/staff/salary" },
         ],
       },
@@ -106,32 +107,7 @@ export default function Sidebar({ isOpen }) {
         path: "/staff/salary",
       },
     ],
-<<<<<<< HEAD
-=======
-  },
 
-
-
-  {
-    name: "Students",
-    icon: <GraduationCap size={18} />,
-    submenu: [
-      { name: "Student List", path: "/staff/students" },
-      { name: "Take Attendance", path: "/staff/students/attendance" },
-       { name: "Attendance List", path: "/staff/students/attendance-list" },
-    ],
-  },
-
-  // ✅ Added Salary menu
-  {
-    name: "Salary",
-    icon: <CreditCard size={18} />,
-    path: "/staff/salary",
-  },
-],
-
-
->>>>>>> e233acd (Add staff panel controllers)
     student: [
       { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
       

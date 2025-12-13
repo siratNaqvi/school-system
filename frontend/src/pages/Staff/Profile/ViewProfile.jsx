@@ -33,17 +33,16 @@ export default function ViewProfile() {
     });
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', { 
-      style: 'currency', 
-      currency: 'USD' 
-    }).format(amount || 0);
-  };
+  // Format currency in Rs
+  const formatCurrency = (amount) => `Rs ${new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(amount || 0)}`;
 
-  // --- SKELETON LOADER ---
   if (loading) return (
     <div className="max-w-5xl mx-auto font-sans text-slate-800 pb-12 animate-pulse">
-      <div className="flex items-center justify-end mb-8">
+      <div className="flex items-center justify-between mb-8">
+        <div className="h-8 w-48 bg-slate-200 rounded"></div>
         <div className="h-10 w-32 bg-slate-200 rounded-xl"></div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -70,8 +69,12 @@ export default function ViewProfile() {
   return (
     <div className="max-w-5xl mx-auto font-sans text-slate-800 pb-12 animate-in fade-in duration-500">
       
-      {/* --- Header --- */}
-      <div className="flex items-center justify-end mb-8">
+      {/* --- Page Header: My Profile with logo/icon --- */}
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-3">
+          <User size={28} className="text-slate-800" />
+          <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
+        </div>
         <button 
           onClick={() => navigate("/staff/profile/edit")} 
           className="bg-blue-600 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 hover:bg-blue-700 transition shadow-lg shadow-blue-600/20 font-medium"

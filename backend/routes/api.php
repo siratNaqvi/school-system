@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeeController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\StaffAttendanceController;
+use App\Http\Controllers\Admin\StaffSalaryController;
 
 // Student Controllers
 use App\Http\Controllers\Student\StudentProfileController;
@@ -74,6 +76,20 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
 
     // --- Staff Module ---
     Route::post('/staff', [StaffController::class, 'store']);
+    
+    // --- Staff Attendance Module ---
+    Route::get('/staff-attendance/list', [StaffAttendanceController::class, 'getStaffList']);
+    Route::post('/staff-attendance/mark', [StaffAttendanceController::class, 'markAttendance']);
+    Route::post('/staff-attendance/mark-bulk', [StaffAttendanceController::class, 'markBulkAttendance']);
+    Route::get('/staff-attendance/records', [StaffAttendanceController::class, 'getAttendanceRecords']);
+    Route::get('/staff-attendance/summary', [StaffAttendanceController::class, 'getAttendanceSummary']);
+    Route::get('/staff-attendance/history/{staffId}', [StaffAttendanceController::class, 'getStaffAttendanceHistory']);
+    Route::delete('/staff-attendance/{id}', [StaffAttendanceController::class, 'deleteAttendance']);
+    
+    // --- Staff Salary Module ---
+    Route::get('/staff-salary', [StaffSalaryController::class, 'index']);
+    Route::get('/staff-salary/{id}', [StaffSalaryController::class, 'show']);
+    Route::put('/staff-salary/{id}', [StaffSalaryController::class, 'update']);
 });
 
 // 4. Admin Fee Management Routes (Require Token)
@@ -105,7 +121,7 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']);
 });
 
-// 6. Staff Routes (JWT protected)
+// 7. Staff Routes (JWT protected)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'staff'], function() {
 
     // --- Staff Profile ---

@@ -23,11 +23,12 @@ export default function StaffSalary() {
     fetchSalary();
   }, []);
 
+  // Format currency with Rs
   const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-US", { 
-      style: "currency", 
-      currency: "USD" 
-    }).format(amount || 0);
+    `Rs ${new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount || 0)}`;
 
   const calculateYears = (joiningDate) => {
     if (!joiningDate) return 0;
