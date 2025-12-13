@@ -23,6 +23,8 @@ Route::group(['prefix' => 'auth'], function () {
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::post('me', [AuthController::class, 'me']);
+
+    Route::post('change-password', [AuthController::class, 'changePassword']);
 });
 
 // 3. Admin Dashboard Routes (Require Token)
