@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosClient from "../../../api/axiosClient";
 import { User, ArrowLeft, Save, AlertCircle, Phone, Mail, Loader2 } from "lucide-react";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 
 export default function EditProfile() {
   const [loading, setLoading] = useState(true);
