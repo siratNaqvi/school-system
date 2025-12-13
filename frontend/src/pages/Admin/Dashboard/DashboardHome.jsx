@@ -1,15 +1,15 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import axiosClient from "../../../api/axiosClient.js"; // Standard import
+import axiosClient from "../../../api/axiosClient.js";
 import { 
   Users, GraduationCap, Wallet, BookOpen, Calendar, 
   ArrowUpRight, MoreHorizontal, Bell
 } from "lucide-react";
 
-// Import Custom Charts
 import RevenueChart from "../../../components/Charts/RevenueChart";
 import FeeStatusChart from "../../../components/Charts/FeeStatusChart";
 import AttendanceChart from "../../../components/Charts/AttendanceChart";
+import { DashboardSkeleton } from "../../../components/Skeletons";
 
 export default function DashboardHome() {
   const navigate = useNavigate();
@@ -91,14 +91,7 @@ export default function DashboardHome() {
     style: 'currency', currency: 'PKR', maximumFractionDigits: 0 
   }).format(val);
 
-  if (loading) return (
-    <div className="max-w-7xl mx-auto space-y-6 p-6 animate-pulse">
-       <div className="h-12 w-48 bg-slate-200 rounded-lg mb-8"></div>
-       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {[...Array(4)].map((_,i) => <div key={i} className="h-32 bg-slate-200 rounded-2xl"></div>)}
-       </div>
-    </div>
-  );
+  if (loading) return <DashboardSkeleton />;
 
   return (
     <div className="max-w-7xl mx-auto pb-12 font-sans text-slate-800">
@@ -124,28 +117,24 @@ export default function DashboardHome() {
             title="Total Students" 
             value={stats.students} 
             icon={GraduationCap} 
-            trend="+12%"
             color="blue"
         />
         <KpiCard 
             title="Total Teachers" 
             value={stats.staff} 
             icon={Users} 
-            trend="Stable"
             color="purple"
         />
         <KpiCard 
             title="Active Classes" 
             value={stats.classes} 
             icon={BookOpen} 
-            trend="+2 New"
             color="orange"
         />
         <KpiCard 
             title="Total Revenue" 
             value={formatCurrency(stats.revenue)} 
             icon={Wallet} 
-            trend="+8.4%"
             color="emerald"
             isCurrency
         />
@@ -258,7 +247,7 @@ export default function DashboardHome() {
   );
 }
 
-function KpiCard({ title, value, icon: Icon, trend, color, isCurrency }) {
+function KpiCard({ title, value, icon: Icon, color, isCurrency }) {
     const colors = {
         blue: { bg: "bg-blue-50", text: "text-blue-600", iconBg: "bg-blue-100" },
         purple: { bg: "bg-purple-50", text: "text-purple-600", iconBg: "bg-purple-100" },
@@ -275,11 +264,6 @@ function KpiCard({ title, value, icon: Icon, trend, color, isCurrency }) {
                     <div className={`p-3 rounded-2xl ${theme.iconBg} ${theme.text}`}>
                         <Icon size={24} />
                     </div>
-                    {trend && (
-                        <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
-                            <ArrowUpRight size={12} /> {trend}
-                        </span>
-                    )}
                 </div>
                 
                 <div>
