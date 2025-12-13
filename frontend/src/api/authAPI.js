@@ -32,7 +32,7 @@ export const authAPI = {
     
     // Store token in localStorage
     if (response.data.access_token) {
-      localStorage.setItem('token', response.data.access_token);
+      localStorage.setItem('ACCESS_TOKEN', response.data.access_token);
     }
     
     return response.data;
@@ -46,7 +46,7 @@ export const authAPI = {
     const response = await apiClient.post('/logout');
     
     // Remove token from localStorage
-    localStorage.removeItem('token');
+    localStorage.removeItem('ACCESS_TOKEN');
     
     return response.data;
   },

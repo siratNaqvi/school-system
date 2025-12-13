@@ -21,11 +21,7 @@ return [
         'api' => [
             'driver' => 'jwt',
             'provider' => 'users',
-        ],
-        'api' => [
-            'driver' => 'jwt',      // JWT driver
-            'provider' => 'users',
-            'hash' => false,        // make sure password hashing is handled correctly
+            'hash' => false,
         ],
     ],
 

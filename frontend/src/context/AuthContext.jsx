@@ -53,11 +53,13 @@ export const AuthProvider = ({ children }) => {
       if (storedToken) {
         setToken(storedToken);
         try {
-          const { data } = await axiosClient.post('/auth/me');
+          const { data } = await axiosClient.get('/auth/me');
           setUser(data);
         } catch (error) {
-          console.error("Auth check failed:", error);
-          logout();
+          console.error("Auth check failed:", error.response?.status, error.response?.data);
+          if (error.response?.status === 401) {
+            logout();
+          }
         }
       }
       setLoadingUser(false);

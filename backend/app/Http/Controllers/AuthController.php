@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
-use Tymon\JWTAuth\Facades\JWTAuth;
+use App\Services\JwtService;
 
 class AuthController extends Controller
 {
@@ -35,11 +35,16 @@ class AuthController extends Controller
             ], 422);
         }
 
-        if (! $token = auth('api')->attempt($validator->validated())) {
+        $user = User::where('email', $validator->validated()['email'])->first();
+        
+        if (!$user || !Hash::check($validator->validated()['password'], $user->password)) {
             return response()->json(['error' => 'Invalid email or password'], 401);
         }
 
-        return $this->createNewToken($token);
+        $jwtService = new JwtService();
+        $token = $jwtService->generateToken($user);
+
+        return $this->createNewToken($token, $user);
     }
 
     /**
@@ -68,8 +73,7 @@ class AuthController extends Controller
         }
 
         // 2. Get Current User
-        // Using auth('api') to ensure we get the user from the JWT token
-        $user = auth('api')->user();
+        $user = Auth::user();
 
         if (!$user) {
             return response()->json([
@@ -101,36 +105,50 @@ class AuthController extends Controller
      */
     public function logout()
     {
-        auth('api')->logout();
         return response()->json(['message' => 'Successfully logged out']);
     }
 
     /**
      * Refresh a token.
      */
-    public function refresh()
+    public function refresh(Request $request)
     {
-        return $this->createNewToken(auth('api')->refresh());
+        $user = Auth::user();
+        
+        if (!$user) {
+            return response()->json(['error' => 'User not authenticated'], 401);
+        }
+
+        $jwtService = new JwtService();
+        $token = $jwtService->generateToken($user);
+
+        return $this->createNewToken($token, $user);
     }
 
     /**
      * Get the authenticated User.
      */
-    public function me()
+    public function me(Request $request)
     {
-        return response()->json(auth('api')->user());
+        $user = Auth::user();
+        
+        if (!$user) {
+            return response()->json(['error' => 'User not authenticated'], 401);
+        }
+
+        return response()->json($user);
     }
 
     /**
      * Get the token array structure.
      */
-    protected function createNewToken($token)
+    protected function createNewToken($token, $user)
     {
         return response()->json([
             'access_token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth('api')->factory()->getTTL() * 60,
-            'user' => auth('api')->user()
+            'expires_in' => 24 * 60 * 60,
+            'user' => $user
         ]);
     }
 }
