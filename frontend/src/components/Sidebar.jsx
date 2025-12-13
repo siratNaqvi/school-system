@@ -7,12 +7,12 @@ import {
   BookOpen,
   ClipboardList,
   CreditCard,
+  FileText,
   Settings,
   ChevronDown,
-  Activity,
   School 
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/AuthContext";
 
 export default function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth();
@@ -23,11 +23,8 @@ export default function Sidebar({ isOpen, onClose }) {
     setOpenSubmenus((prev) => ({ ...prev, [name]: !prev[name] }));
 
   const MENU_ITEMS = {
-    // --- ADMIN MENU ---
     admin: [
       { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
-      { name: "Activities", path: "/admin/activities", icon: <Activity size={18} /> },
-
       {
         name: "Classes",
         icon: <BookOpen size={18} />,
@@ -67,7 +64,6 @@ export default function Sidebar({ isOpen, onClose }) {
         name: "Fee Module",
         icon: <CreditCard size={18} />,
         submenu: [
-          // Updated labels to match functionality
           { name: "Fee Structures", path: "/admin/fee/monthly" },
           { name: "Generate Challan", path: "/admin/fee/challan" },
           { name: "Fee Summary", path: "/admin/fee/summary" },
@@ -164,7 +160,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <>
                   <button
                     className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md transition-colors
-                    ${openSubmenus[item.name] ? "bg-gray-800 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
+                    ${openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"}`}
                     onClick={() => toggleSubmenu(item.name)}
                   >
                     <div className="flex items-center gap-2">{item.icon} {item.name}</div>
@@ -174,9 +170,8 @@ export default function Sidebar({ isOpen, onClose }) {
                     />
                   </button>
 
-                  {/* Submenu Items */}
                   {openSubmenus[item.name] && (
-                    <div className="ml-6 mt-1 space-y-1 border-l-2 border-gray-800 pl-2">
+                    <div className="ml-6 mt-1 space-y-1 border-l border-gray-700 pl-2">
                       {item.submenu.map((sub) => (
                         <Link
                           key={sub.path}
