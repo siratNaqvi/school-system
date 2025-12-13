@@ -2,13 +2,16 @@ import { useState } from "react";
 import { Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import Sidebar from "../components/Sidebar.jsx";
-import Navbar from "../components/Navbar.jsx"; // <--- Import Navbar
+import Navbar from "../components/Navbar.jsx";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 export default function AdminLayout() {
-  const { token, user } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(true); // State for mobile toggle
+  const { token, user, loadingUser } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  if (!token) return <Navigate to="/login" replace />;
+  if (loadingUser) return <LoadingSkeleton />;
+  if (!token || !user) return <Navigate to="/login" replace />;
+  if (user.role !== "admin") return <Navigate to={`/${user.role}/dashboard`} replace />;
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
