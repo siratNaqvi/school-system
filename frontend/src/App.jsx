@@ -8,6 +8,7 @@ import StudentLayout from "./layouts/StudentLayout";
 
 // --- PAGES ---
 import Login from "./pages/Auth/Login";
+import ForgotPassword from "./pages/Auth/ForgotPassword"; // New Route
 import ChangePassword from "./pages/Auth/ChangePassword";
 import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
@@ -23,7 +24,7 @@ import ViewStudent from "./pages/Admin/Students/ViewStudent";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
-import AddStaff from "./pages/Admin/Staff/AddStaff"; // Imported AddStaff
+import AddStaff from "./pages/Admin/Staff/AddStaff"; 
 
 // --- FEE MODULE ---
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
@@ -45,6 +46,7 @@ function App() {
         <Routes>
           {/* --- AUTHENTICATION --- */}
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} /> {/* New Route Added */}
           <Route path="/" element={<Navigate to="/login" replace />} />
 
           {/* --- ADMIN MODULE --- */}
@@ -71,7 +73,7 @@ function App() {
             <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
             
             {/* Staff Management */}
-            <Route path="staff/add" element={<AddStaff />} /> {/* Updated Route */}
+            <Route path="staff/add" element={<AddStaff />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />

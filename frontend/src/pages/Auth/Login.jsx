@@ -1,7 +1,7 @@
 import { useState } from "react";
 // FIX: Removed .jsx extension to resolve build error
 import { useAuth } from "../../context/AuthContext"; 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom"; // Added Link import
 import { Lock, Mail, Loader2, Eye, EyeOff, GraduationCap, ArrowRight, ShieldCheck } from "lucide-react";
 
 export default function Login() {
@@ -145,7 +145,9 @@ export default function Login() {
                 <div className="group">
                     <div className="flex justify-between items-center mb-1.5 ml-1">
                         <label className="block text-sm font-semibold text-slate-700">Password</label>
-                        <a href="#" className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors">Forgot password?</a>
+                        <Link to="/forgot-password" className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                            Forgot password?
+                        </Link>
                     </div>
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -191,7 +193,7 @@ export default function Login() {
         </div>
       </div>
       
-      {/* Animation Styles (Optional if not in tailwind.config) */}
+      {/* Animation Styles */}
       <style>{`
         @keyframes blob {
           0% { transform: translate(0px, 0px) scale(1); }
@@ -204,6 +206,15 @@ export default function Login() {
         }
         .animation-delay-2000 {
           animation-delay: 2s;
+        }
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
         }
       `}</style>
     </div>
