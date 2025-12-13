@@ -117,12 +117,7 @@ function App() {
             
             <Route path="change-password" element={<ChangePassword />} />
 
-            <Route path="profile" element={<DummyPage title="View Profile" />} />
-            <Route path="profile/edit" element={<DummyPage title="Edit Profile" />} />
-            <Route path="courses" element={<DummyPage title="Courses" />} />
-            <Route path="attendance" element={<DummyPage title="Attendance" />} />
-            <Route path="fee" element={<DummyPage title="Fee Status" />} />
-            <Route path="challan" element={<DummyPage title="Download Challan" />} />
+         
 
             {/* Academics */}
             <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}

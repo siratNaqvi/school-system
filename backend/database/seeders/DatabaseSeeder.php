@@ -171,7 +171,6 @@ class DatabaseSeeder extends Seeder
         $this->command->info('   Password: password');
         $this->command->info('════════════════════════════════════════════');
     }
-<<<<<<< HEAD
 
     private function createFeeChallansAndPayments($student, $schoolClass, $faker)
     {
@@ -219,6 +218,4 @@ class DatabaseSeeder extends Seeder
             }
         }
     }
-=======
->>>>>>> student-module
 }
