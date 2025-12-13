@@ -36,8 +36,8 @@ import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
 import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
 
 // --- STUDENT FEATURES ---
-import ViewProfile from "./pages/Student/Profile/ViewProfile";
-import EditProfile from "./pages/Student/Profile/EditProfile";
+import StudentViewProfile from "./pages/Student/Profile/ViewProfile";
+import StudentEditProfile from "./pages/Student/Profile/EditProfile";
 import Attendance from "./pages/Student/Attendance/Attendance";
 import FeeStatus from "./pages/Student/Fees/FeeStatus";
 import DownloadChallan from "./pages/Student/Fees/downloadChallan";
@@ -71,23 +71,18 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} /> {/* New Route Added */}
           <Route path="/" element={<Navigate to="/login" replace />} />
 
-          {/* ---------------- ADMIN MODULE ---------------- */}
+          {/* ADMIN MODULE */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="activities" element={<ActivityList />} />
-<<<<<<< HEAD
             <Route path="change-password" element={<ChangePassword />} />
 
             {/* Classes */}
-=======
-            
-            {/* Classes: Both routes load ClassManager (Modal handles /add) */}
->>>>>>> 5d8ff89 (Combine my work with teammate's changes)
             <Route path="classes" element={<ClassManager />} />
             <Route path="classes/add" element={<ClassManager />} />
             
-            {/* Sections: Both routes load SectionManager (Modal handles /add) */}
+            {/* Sections */}
             <Route path="sections" element={<SectionManager />} />
             <Route path="sections/add" element={<SectionManager />} />
 
@@ -104,7 +99,7 @@ function App() {
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
             
-            {/* Fee Management (Placeholders) */}
+            {/* Fee Management */}
             <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
             <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
             <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
@@ -132,11 +127,11 @@ function App() {
             <Route path="change-password" element={<ChangePassword />} />
 
             {/* Academics */}
-            <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}
+            <Route path="classroom" element={<Classroom />} />
 
             {/* Profile */}
-            <Route path="profile" element={<ViewProfile />} />
-            <Route path="profile/edit" element={<EditProfile />} />
+            <Route path="profile" element={<StudentViewProfile />} />
+            <Route path="profile/edit" element={<StudentEditProfile />} />
 
             {/* Attendance */}
             <Route path="attendance" element={<Attendance />} />

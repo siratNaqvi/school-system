@@ -15,10 +15,16 @@ use App\Http\Controllers\Student\StudentFeeController;
 use App\Http\Controllers\Student\StudentAttendanceController;
 use App\Http\Controllers\Student\StudentDashboardController;
 
+// Staff Controllers
+use App\Http\Controllers\Staff\StaffController as StaffAuthController;
+use App\Http\Controllers\Staff\StaffSectionController;
+use App\Http\Controllers\Staff\StaffStudentController;
+use App\Http\Controllers\Staff\StaffDashboardController;
+
 /*
-|-------------------------------------------------------------------------- 
+|--------------------------------------------------------------------------
 | API Routes
-|-------------------------------------------------------------------------- 
+|--------------------------------------------------------------------------
 */
 
 // 1. Public Auth Routes
@@ -97,4 +103,25 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     Route::get('/fee/status', [StudentFeeController::class, 'feeStatus']);
     Route::get('/fee/challans', [StudentFeeController::class, 'listChallans']);
     Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']);
+});
+
+// 6. Staff Routes (JWT protected)
+Route::group(['middleware' => 'auth.jwt', 'prefix' => 'staff'], function() {
+
+    // --- Staff Profile ---
+    Route::get('profile', [StaffAuthController::class, 'profile']);
+    Route::put('profile', [StaffAuthController::class, 'updateProfile']);
+    Route::get('attendance', [StaffAuthController::class, 'attendance']);
+    Route::get('salary', [StaffAuthController::class, 'salary']);
+
+    // --- Section Info ---
+    Route::get('my-sections', [StaffSectionController::class, 'mySections']);
+
+    // --- Students ---
+    Route::get('students', [StaffStudentController::class, 'studentList']);
+    Route::post('students/attendance', [StaffStudentController::class, 'markAttendance']);
+    Route::get('students/attendance', [StaffStudentController::class, 'sectionAttendance']);
+
+    // --- Staff Dashboard ---
+    Route::get('dashboard', [StaffDashboardController::class, 'index']);
 });
