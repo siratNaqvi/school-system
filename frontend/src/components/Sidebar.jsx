@@ -12,7 +12,8 @@ import {
   ChevronDown,
   School 
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+// FIX: Added .jsx extension to resolve build error
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Sidebar({ isOpen }) {
   const { user } = useAuth();
@@ -70,29 +71,41 @@ export default function Sidebar({ isOpen }) {
         ],
       },
     ],
-    
-    // --- STAFF MENU ---
+
     staff: [
       { name: "Dashboard", path: "/staff/dashboard", icon: <LayoutDashboard size={18} /> },
+
       {
-        name: "My Profile",
+        name: "Profile",
         icon: <Settings size={18} />,
         submenu: [
           { name: "View Profile", path: "/staff/profile" },
           { name: "Edit Profile", path: "/staff/profile/edit" },
         ],
       },
+
+      {
+        name: "Sections",
+        icon: <BookOpen size={18} />,
+        path: "/staff/sections",
+      },
+
       {
         name: "Students",
         icon: <GraduationCap size={18} />,
         submenu: [
           { name: "Student List", path: "/staff/students" },
           { name: "Take Attendance", path: "/staff/students/attendance" },
+          { name: "Attendance List", path: "/staff/students/attendance-list" },
         ],
       },
+
+      {
+        name: "Salary",
+        icon: <CreditCard size={18} />,
+        path: "/staff/salary",
+      },
     ],
-    
-    // --- STUDENT MENU ---
     student: [
       { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
       
@@ -155,7 +168,6 @@ export default function Sidebar({ isOpen }) {
           const isActive = item.path && location.pathname === item.path;
           return (
             <div key={item.name}>
-              {/* Submenu Button */}
               {item.submenu ? (
                 <>
                   <button

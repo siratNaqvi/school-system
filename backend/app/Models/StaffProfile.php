@@ -10,14 +10,22 @@ class StaffProfile extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'designation', 'phone', 'salary', 'joining_date'
+        'user_id',
+        'designation',
+        'phone',
+        'salary',
+        'joining_date'
     ];
 
-    // Automatically load the User (Name/Email) when fetching a profile
-    protected $with = ['user'];
+    protected $casts = [
+        'salary' => 'decimal:2',
+        'joining_date' => 'date',
+    ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
     }
+
+    
 }

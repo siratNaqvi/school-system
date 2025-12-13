@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Auth\ForgotPasswordController; // Added Import
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
-use App\Http\Controllers\Admin\DashboardController; 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeeController;
 use App\Http\Controllers\Admin\StaffController;
 
@@ -16,12 +16,12 @@ use App\Http\Controllers\Student\StudentAttendanceController;
 use App\Http\Controllers\Student\StudentDashboardController;
 
 /*
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 | API Routes
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 */
 
-// 1. Authentication Routes (Public)
+// 1. Public Auth Routes
 Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
     
@@ -30,7 +30,7 @@ Route::group(['prefix' => 'auth'], function () {
     Route::post('reset-password', [ForgotPasswordController::class, 'resetPassword']);
 });
 
-// 2. Protected Authentication Routes (Require Token)
+// 2. Protected Auth Routes (JWT required)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
@@ -38,9 +38,8 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('change-password', [AuthController::class, 'changePassword']);
 });
 
-// 3. Admin Dashboard Routes (Require Token)
+// 3. Admin Routes (JWT protected)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
-
     // --- Dashboard ---
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/activities', [DashboardController::class, 'getAllActivities']);
@@ -81,9 +80,8 @@ Route::prefix('admin/fees')->group(function () {
     Route::get('challan/{id}/download', [FeeController::class, 'downloadChallan']);
 });
 
-// 4. Student Module Routes (Student Access)
+// 5. Student Module Routes (Student Access)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
-
     // --- Dashboard Home (Stats) ---
     Route::get('/dashboard', [StudentDashboardController::class, 'index']);
 
@@ -91,12 +89,12 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     Route::get('/profile', [StudentProfileController::class, 'viewProfile']);
     Route::put('/profile', [StudentProfileController::class, 'updateProfile']);
     Route::get('/classroom', [StudentProfileController::class, 'getClassroom']);
+    
     // --- Attendance ---
-    // Fixed: Removed extra '/student' prefix. URL is now /api/student/attendance
     Route::get('/attendance', [StudentAttendanceController::class, 'getAttendance']);
 
     // --- Fees & Challans ---
-    Route::get('/fee/status', [StudentFeeController::class, 'feeStatus']);            // Fee summary & status
-    Route::get('/fee/challans', [StudentFeeController::class, 'listChallans']);       // List all challans
-    Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']); // Download PDF
+    Route::get('/fee/status', [StudentFeeController::class, 'feeStatus']);
+    Route::get('/fee/challans', [StudentFeeController::class, 'listChallans']);
+    Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']);
 });
