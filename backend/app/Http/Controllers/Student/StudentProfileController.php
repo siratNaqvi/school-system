@@ -31,7 +31,26 @@ class StudentProfileController extends Controller
             return response()->json(['error' => 'Student profile not found'], 404);
         }
 
-        $student->update($request->only(['name', 'email', 'phone', 'dob', 'gender']));
+        // Update User table (name, email)
+        if ($request->has('email') || $request->has('name')) {
+            $user->update($request->only(['name', 'email']));
+        }
+
+        // Update StudentProfile table (parent_phone, dob, gender)
+        $updateData = [];
+        if ($request->has('phone')) {
+            $updateData['parent_phone'] = $request->input('phone');
+        }
+        if ($request->has('dob')) {
+            $updateData['dob'] = $request->input('dob');
+        }
+        if ($request->has('gender')) {
+            $updateData['gender'] = $request->input('gender');
+        }
+        
+        if (!empty($updateData)) {
+            $student->update($updateData);
+        }
 
         return response()->json([
             'student' => $student,
