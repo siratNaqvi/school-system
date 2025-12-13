@@ -63,9 +63,10 @@ export default function Sidebar({ isOpen, onClose }) {
         name: "Fee Module",
         icon: <CreditCard size={18} />,
         submenu: [
-          { name: "Monthly Fee", path: "/admin/fee/monthly" },
-          { name: "Challan Generation", path: "/admin/fee/challan" },
-          { name: "Fee Summary Report", path: "/admin/fee/summary" },
+          // Updated labels to match functionality
+          { name: "Fee Structures", path: "/admin/fee/monthly" },
+          { name: "Generate Challan", path: "/admin/fee/challan" },
+          { name: "Fee Summary", path: "/admin/fee/summary" },
         ],
       },
     ],

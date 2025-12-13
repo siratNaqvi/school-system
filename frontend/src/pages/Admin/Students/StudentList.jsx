@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   Search, Filter, ChevronLeft, ChevronRight, Eye, Edit, Trash2, Download 
 } from "lucide-react";
+import { TableSkeleton } from "../../../components/Skeletons";
 
 export default function StudentList() {
   const navigate = useNavigate();
@@ -68,44 +69,58 @@ export default function StudentList() {
   };
 
   // --- EXPORT CSV FUNCTIONALITY ---
-  const handleExportCSV = () => {
-    if (students.length === 0) {
-      alert("No students data to export.");
-      return;
+  const handleExportCSV = async () => {
+    try {
+      const params = {
+        search: search,
+        class_id: selectedClass,
+        section_id: selectedSection,
+        export: true
+      };
+      const res = await axiosClient.get("/admin/students", { params });
+      const allStudents = res.data.data || res.data;
+
+      if (allStudents.length === 0) {
+        alert("No students data to export.");
+        return;
+      }
+
+      // 1. Define Headers
+      const headers = ["Full Name", "Email", "Admission ID", "Class", "Section", "Parent Name", "Parent Phone"];
+      
+      // 2. Map Data to Rows
+      const rows = allStudents.map(student => [
+        student.user?.name || "",
+        student.user?.email || "",
+        student.admission_number || "",
+        student.section?.school_class?.name || "",
+        student.section?.name || "",
+        student.parent_name || "",
+        student.parent_phone || ""
+      ]);
+
+      // 3. Convert to CSV Format
+      const csvContent = [
+        headers.join(","),
+        ...rows.map(row => row.map(item => `"${item}"`).join(",")) // Wrap values in quotes
+      ].join("\n");
+
+      // 4. Create Blob and Trigger Download
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      
+      link.setAttribute("href", url);
+      link.setAttribute("download", "students_export.csv");
+      link.style.visibility = "hidden";
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error exporting CSV", error);
+      alert("Failed to export CSV.");
     }
-
-    // 1. Define Headers
-    const headers = ["Full Name", "Email", "Admission ID", "Class", "Section", "Parent Name", "Parent Phone"];
-    
-    // 2. Map Data to Rows
-    const rows = students.map(student => [
-      student.user?.name || "",
-      student.user?.email || "",
-      student.admission_number || "",
-      student.section?.school_class?.name || "",
-      student.section?.name || "",
-      student.parent_name || "",
-      student.parent_phone || ""
-    ]);
-
-    // 3. Convert to CSV Format
-    const csvContent = [
-      headers.join(","),
-      ...rows.map(row => row.map(item => `"${item}"`).join(",")) // Wrap values in quotes
-    ].join("\n");
-
-    // 4. Create Blob and Trigger Download
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    
-    link.setAttribute("href", url);
-    link.setAttribute("download", "students_export.csv");
-    link.style.visibility = "hidden";
-    
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   return (
@@ -156,6 +171,9 @@ export default function StudentList() {
       </div>
 
       {/* Data Table */}
+      {loading ? (
+        <TableSkeleton rows={5} columns={5} />
+      ) : (
       <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-gray-600">
@@ -169,36 +187,7 @@ export default function StudentList() {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                    {loading ? (
-                        [...Array(5)].map((_, i) => (
-                            <tr key={i} className="animate-pulse">
-                                <td className="px-6 py-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 bg-slate-200 rounded-full"></div>
-                                        <div className="space-y-2">
-                                            <div className="h-3 w-32 bg-slate-200 rounded"></div>
-                                            <div className="h-2 w-20 bg-slate-200 rounded"></div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4"><div className="h-3 w-20 bg-slate-200 rounded"></div></td>
-                                <td className="px-6 py-4"><div className="h-6 w-24 bg-slate-200 rounded-full"></div></td>
-                                <td className="px-6 py-4">
-                                    <div className="space-y-2">
-                                        <div className="h-3 w-28 bg-slate-200 rounded"></div>
-                                        <div className="h-2 w-20 bg-slate-200 rounded"></div>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4 text-right">
-                                    <div className="flex justify-end gap-2">
-                                        <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
-                                        <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
-                                        <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))
-                    ) : students.length > 0 ? (
+                    {students.length > 0 ? (
                         students.map((student) => (
                             <tr key={student.id} className="hover:bg-slate-50 transition-colors group">
                                 <td className="px-6 py-4">
@@ -266,6 +255,7 @@ export default function StudentList() {
             </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

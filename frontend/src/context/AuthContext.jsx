@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import axiosClient from "../api/axiosClient.js";
 
 const AuthContext = createContext({
@@ -13,6 +13,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("ACCESS_TOKEN"));
   const [loadingUser, setLoadingUser] = useState(true);
+  const hasInitializedRef = useRef(false);
 
   const login = async (email, password) => {
     try {
@@ -22,10 +23,12 @@ export const AuthProvider = ({ children }) => {
       setToken(access_token);
       setUser(user);
       localStorage.setItem("ACCESS_TOKEN", access_token);
+      setLoadingUser(false);
       
       return { success: true, role: user.role };
     } catch (error) {
       console.error("Login Failed:", error);
+      setLoadingUser(false);
       return { 
         success: false, 
         message: error.response?.data?.error || "Login failed" 
@@ -37,10 +40,14 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       setToken(null);
       localStorage.removeItem("ACCESS_TOKEN");
+      setLoadingUser(false);
   };
 
   useEffect(() => {
     const checkAuth = async () => {
+      if (hasInitializedRef.current) return;
+      hasInitializedRef.current = true;
+
       const storedToken = localStorage.getItem("ACCESS_TOKEN");
       
       if (storedToken) {

@@ -37,6 +37,10 @@ class StudentController extends Controller
             $query->where('section_id', $request->section_id);
         }
 
+        if ($request->export) {
+            return response()->json($query->latest()->get());
+        }
+
         return response()->json($query->latest()->paginate(10));
     }
 
