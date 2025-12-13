@@ -23,7 +23,7 @@ export default function Attendance() {
       const sortedData = [...data].sort((a, b) => new Date(b.date) - new Date(a.date));
       setAttendance(sortedData);
       setStats(statistics);
-    } catch (err) {
+    } catch {
       setError("Failed to load attendance records.");
     } finally {
       setTimeout(() => setLoading(false), 300);

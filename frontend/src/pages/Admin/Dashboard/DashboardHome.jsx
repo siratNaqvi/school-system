@@ -247,7 +247,8 @@ export default function DashboardHome() {
   );
 }
 
-function KpiCard({ title, value, icon: Icon, color, isCurrency }) {
+// eslint-disable-next-line no-unused-vars
+function KpiCard({ title, value, icon: IconComponent, color, isCurrency }) {
     const colors = {
         blue: { bg: "bg-blue-50", text: "text-blue-600", iconBg: "bg-blue-100" },
         purple: { bg: "bg-purple-50", text: "text-purple-600", iconBg: "bg-purple-100" },
@@ -262,7 +263,7 @@ function KpiCard({ title, value, icon: Icon, color, isCurrency }) {
             <div className="relative z-10">
                 <div className="flex justify-between items-start mb-4">
                     <div className={`p-3 rounded-2xl ${theme.iconBg} ${theme.text}`}>
-                        <Icon size={24} />
+                        <IconComponent size={24} />
                     </div>
                 </div>
                 

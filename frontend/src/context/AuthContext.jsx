@@ -5,7 +5,7 @@ const AuthContext = createContext({
   user: null,
   token: null,
   loadingUser: true,
-  login: (email, password) => {},
+  login: () => {},
   logout: () => {},
 });
 
@@ -75,4 +75,5 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

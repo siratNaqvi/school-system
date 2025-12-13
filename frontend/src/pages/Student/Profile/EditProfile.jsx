@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosClient from "../../../api/axiosClient";
 import { User, ArrowLeft, Save, AlertCircle, Phone, Mail, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function EditProfile() {
   const [loading, setLoading] = useState(true);
@@ -23,7 +22,7 @@ export default function EditProfile() {
           dob: s.dob ? s.dob.split("T")[0] : "",
           gender: s.gender || "male"
         });
-      } catch (err) {
+      } catch {
         setError("Failed to load profile data");
       } finally {
         setTimeout(() => setLoading(false), 300);
@@ -43,7 +42,7 @@ export default function EditProfile() {
         phone: formData.phone 
       });
       navigate("/student/profile");
-    } catch (err) {
+    } catch {
       setError("Update failed. Please try again.");
     } finally {
       setSaving(false);

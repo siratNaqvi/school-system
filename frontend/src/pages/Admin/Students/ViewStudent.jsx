@@ -18,7 +18,7 @@ export default function ViewStudent() {
         navigate("/admin/students/list");
       })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, navigate]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';

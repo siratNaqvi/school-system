@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axiosClient from "../../../api/axiosClient.js"; 
 import { useNavigate } from "react-router-dom";
 import { 
@@ -26,7 +26,7 @@ export default function StudentList() {
     axiosClient.get("/admin/classes").then((res) => setClasses(res.data));
   }, []);
 
-  const fetchStudents = async () => {
+  const fetchStudents = useCallback(async () => {
     setLoading(true);
     try {
       const params = {
@@ -38,16 +38,16 @@ export default function StudentList() {
       const res = await axiosClient.get("/admin/students", { params });
       setStudents(res.data.data);
       setTotalPages(res.data.last_page);
-    } catch (error) {
-      console.error("Error fetching students", error);
+    } catch (_error) {
+      console.error("Error fetching students", _error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, selectedClass, selectedSection, search]);
 
   useEffect(() => {
     fetchStudents();
-  }, [currentPage, selectedClass, selectedSection]);
+  }, [fetchStudents]);
 
   const handleClassFilter = (e) => {
     const classId = e.target.value;
@@ -63,7 +63,7 @@ export default function StudentList() {
     try {
         await axiosClient.delete(`/admin/students/${id}`);
         fetchStudents();
-    } catch (error) {
+    } catch {
         alert("Failed to delete student.");
     }
   };

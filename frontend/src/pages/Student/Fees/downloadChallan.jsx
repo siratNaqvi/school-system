@@ -16,7 +16,7 @@ export default function DownloadChallan() {
     try {
       const res = await axiosClient.get("/student/fee/challans");
       setChallans(res.data.challans || []);
-    } catch (err) {
+    } catch {
       setError("Failed to fetch challans.");
     } finally {
       setTimeout(() => setLoading(false), 300);
@@ -36,7 +36,7 @@ export default function DownloadChallan() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
+    } catch {
       alert("Could not download file. It might not exist on the server.");
     } finally {
       setDownloading(null);

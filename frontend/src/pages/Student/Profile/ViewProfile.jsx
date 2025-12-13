@@ -28,7 +28,7 @@ export default function ViewProfile() {
           class_name: s.section?.school_class?.name || (s.section?.school_class_id ? `Class ${s.section.school_class_id}` : "N/A"),
           section_name: s.section?.name || "N/A",
         });
-      } catch (err) {
+      } catch {
         setError("Failed to load profile data.");
       } finally {
         setTimeout(() => setLoading(false), 300);

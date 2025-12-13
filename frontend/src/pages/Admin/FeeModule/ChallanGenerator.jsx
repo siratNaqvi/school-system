@@ -39,7 +39,7 @@ const ChallanGenerator = () => {
   // State for UI
   const [isGenerated, setIsGenerated] = useState(false);
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
-  const [showPreview, setShowPreview] = useState(null); // ID of student to preview
+  const [_showPreview, _setShowPreview] = useState(null); // ID of student to preview
 
   // Filter students based on selection
   const filteredStudents = MOCK_STUDENTS.filter(

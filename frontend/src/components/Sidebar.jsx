@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen }) {
   const { user } = useAuth();
   const location = useLocation();
   const [openSubmenus, setOpenSubmenus] = useState({});
