@@ -1,24 +1,7 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import { useAuth } from "../../context/AuthContext"; // UNCOMMENT THIS FOR REAL APP & DELETE MOCK BELOW
+import axiosClient from "../../api/axiosClient"; 
 import { Lock, Eye, EyeOff, KeyRound, Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
-
-/**
- * --- MOCK HOOK FOR PREVIEW ONLY ---
- * DELETE this function in your actual project and uncomment the import above.
- */
-const useAuth = () => {
-  return {
-    changePassword: async (current, newPass) => {
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          if (current === 'password') resolve({ success: true });
-          else resolve({ success: false, message: "Incorrect current password." });
-        }, 1000);
-      });
-    }
-  };
-};
 
 // Component defined OUTSIDE the main function to prevent focus loss on re-render
 const InputField = ({ label, name, value, onChange, show, onToggle, placeholder }) => (
@@ -51,7 +34,6 @@ const InputField = ({ label, name, value, onChange, show, onToggle, placeholder 
 );
 
 export default function ChangePassword() {
-  const { changePassword } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -59,11 +41,13 @@ export default function ChangePassword() {
     newPassword: '',
     confirmPassword: ''
   });
+  
   const [showPasswords, setShowPasswords] = useState({
     current: false,
     new: false,
     confirm: false
   });
+  
   const [status, setStatus] = useState({ loading: false, error: '', success: '' });
 
   const handleChange = (e) => {
@@ -79,6 +63,7 @@ export default function ChangePassword() {
     e.preventDefault();
     setStatus({ loading: false, error: '', success: '' });
 
+    // 1. Frontend Validation
     if (formData.newPassword !== formData.confirmPassword) {
       setStatus({ loading: false, error: "New passwords do not match.", success: '' });
       return;
@@ -91,20 +76,37 @@ export default function ChangePassword() {
     setStatus({ loading: true, error: '', success: '' });
 
     try {
-      const res = await changePassword(formData.currentPassword, formData.newPassword);
+      // 2. Prepare Payload for Laravel (snake_case)
+      const payload = {
+        current_password: formData.currentPassword,
+        new_password: formData.newPassword,
+        new_password_confirmation: formData.confirmPassword
+      };
+
+      // 3. API Call
+      const res = await axiosClient.post("/auth/change-password", payload);
       
-      if (res && res.success) {
-        setStatus({ loading: false, error: '', success: 'Password updated successfully!' });
-        setFormData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-        
-        // Optional: Redirect back to dashboard after 2 seconds
-        // setTimeout(() => navigate(-1), 2000); 
-      } else {
-        setStatus({ loading: false, error: res?.message || 'Failed to update password.', success: '' });
-      }
+      setStatus({ 
+        loading: false, 
+        error: '', 
+        success: res.data.message || 'Password updated successfully! Redirecting...' 
+      });
+      
+      setFormData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+
+      // 4. Retain message for 5 seconds before redirecting
+      setTimeout(() => {
+        navigate(-1); // Go back to the previous page (Dashboard)
+      }, 5000);
+      
     } catch (err) {
       console.error(err);
-      setStatus({ loading: false, error: 'An unexpected error occurred.', success: '' });
+      // 5. Handle Errors
+      const errorMsg = err.response?.data?.message || 
+                       err.response?.data?.errors?.new_password?.[0] || 
+                       "An unexpected error occurred.";
+      
+      setStatus({ loading: false, error: errorMsg, success: '' });
     }
   };
 

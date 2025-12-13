@@ -8,7 +8,7 @@ import StudentLayout from "./layouts/StudentLayout";
 
 // --- PAGES ---
 import Login from "./pages/Auth/Login";
-import ChangePassword from "./pages/Auth/ChangePassword"; // Added Import
+import ChangePassword from "./pages/Auth/ChangePassword";
 import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
@@ -21,6 +21,14 @@ import StudentList from "./pages/Admin/Students/StudentList";
 import EditStudent from "./pages/Admin/Students/EditStudent";
 import ViewStudent from "./pages/Admin/Students/ViewStudent";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
+
+// --- STAFF MANAGEMENT ---
+import AddStaff from "./pages/Admin/Staff/AddStaff"; // Imported AddStaff
+
+// --- FEE MODULE ---
+import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
+import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
+import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
 
 // --- DUMMY PAGE (For incomplete features) ---
 const DummyPage = ({ title }) => (
@@ -45,14 +53,13 @@ function App() {
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="activities" element={<ActivityList />} />
             
-            {/* Added Change Password Route */}
             <Route path="change-password" element={<ChangePassword />} />
 
-            {/* Classes: Both routes load ClassManager (Modal handles /add) */}
+            {/* Classes */}
             <Route path="classes" element={<ClassManager />} />
             <Route path="classes/add" element={<ClassManager />} />
             
-            {/* Sections: Both routes load SectionManager (Modal handles /add) */}
+            {/* Sections */}
             <Route path="sections" element={<SectionManager />} />
             <Route path="sections/add" element={<SectionManager />} />
             
@@ -63,16 +70,16 @@ function App() {
             <Route path="students/edit/:id" element={<EditStudent />} />
             <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
             
-            {/* Staff Management (Placeholders) */}
-            <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
+            {/* Staff Management */}
+            <Route path="staff/add" element={<AddStaff />} /> {/* Updated Route */}
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
             
-            {/* Fee Management (Placeholders) */}
-            <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
-            <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
-            <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
+            {/* Fee Management */}
+            <Route path="fee/monthly" element={<FeeStructure />} />
+            <Route path="fee/challan" element={<ChallanGenerator />} />
+            <Route path="fee/summary" element={<FeeSummary />} />
           </Route>
 
           {/* --- STAFF MODULE (Placeholder) --- */}
@@ -80,7 +87,6 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StaffDashboard />} />
             
-            {/* Added Change Password Route */}
             <Route path="change-password" element={<ChangePassword />} />
 
             <Route path="profile" element={<DummyPage title="View Profile" />} />
@@ -96,7 +102,6 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
             
-            {/* Added Change Password Route */}
             <Route path="change-password" element={<ChangePassword />} />
 
             <Route path="profile" element={<DummyPage title="View Profile" />} />

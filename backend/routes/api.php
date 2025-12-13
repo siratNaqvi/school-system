@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
-use App\Http\Controllers\Admin\DashboardController; // Corrected Namespace
+use App\Http\Controllers\Admin\DashboardController; 
+use App\Http\Controllers\Admin\FeeController;
+use App\Http\Controllers\Admin\StaffController; 
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +23,8 @@ Route::group(['prefix' => 'auth'], function () {
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::post('me', [AuthController::class, 'me']);
+
+    Route::post('change-password', [AuthController::class, 'changePassword']);
 });
 
 // 3. Admin Dashboard Routes (Require Token)
@@ -51,4 +55,17 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     Route::get('/students/{id}', [StudentController::class, 'show']);      // View Single
     Route::put('/students/{id}', [StudentController::class, 'update']);    // Edit
     Route::delete('/students/{id}', [StudentController::class, 'destroy']); // Delete
+
+    // --- Staff Module ---
+    Route::post('/staff', [StaffController::class, 'store']);              // Create Staff
+});
+
+// 4. Admin Fee Management Routes (Require Token)
+Route::prefix('admin/fees')->group(function () {
+    Route::get('structure', [FeeController::class, 'indexStructuralFee']);
+    Route::post('structure', [FeeController::class, 'storeFeeStructure']);
+    Route::get('structure/export', [FeeController::class, 'exportStructuralFeeCSV']);
+    Route::post('challan/generate', [FeeController::class, 'generateChallan']);
+    Route::get('summary', [FeeController::class, 'summaryReport']);
+    Route::get('challan/{id}/download', [FeeController::class, 'downloadChallan']);
 });
