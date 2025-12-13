@@ -4,15 +4,13 @@ import { AuthProvider } from "./context/AuthContext";
 // --- LAYOUTS ---
 import AdminLayout from "./layouts/AdminLayout";
 import StaffLayout from "./layouts/StaffLayout";
-import StudentLayout from "./layouts/StudentLayout";
 
 // --- PAGES ---
 import Login from "./pages/Auth/Login";
-import ForgotPassword from "./pages/Auth/ForgotPassword"; // New Route
+import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ChangePassword from "./pages/Auth/ChangePassword";
 import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
-import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
 
 // --- ADMIN FEATURES ---
 import ClassManager from "./pages/Admin/Academics/ClassManager";
@@ -30,14 +28,6 @@ import AddStaff from "./pages/Admin/Staff/AddStaff";
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
 import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
 import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
-
-// --- STUDENT FEATURES ---
-import ViewProfile from "./pages/Student/Profile/ViewProfile";
-import EditProfile from "./pages/Student/Profile/EditProfile";
-import Attendance from "./pages/Student/Attendance/Attendance";
-import FeeStatus from "./pages/Student/Fees/FeeStatus";
-import DownloadChallan from "./pages/Student/Fees/downloadChallan";
-import Classroom from "./pages/Student/Academics/Classroom"; // ✅ Added Import
 
 // --- DUMMY PAGE (For incomplete features) ---
 const DummyPage = ({ title }) => (
@@ -104,27 +94,6 @@ function App() {
             <Route path="sections/add" element={<DummyPage title="Add Section" />} />
             <Route path="students" element={<DummyPage title="Student List" />} />
             <Route path="students/attendance" element={<DummyPage title="Take Attendance" />} />
-          </Route>
-
-          {/* --- STUDENT MODULE --- */}
-          <Route path="/student" element={<StudentLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<StudentDashboard />} />
-            <Route path="change-password" element={<ChangePassword />} />
-
-            {/* Academics */}
-            <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}
-
-            {/* Profile */}
-            <Route path="profile" element={<ViewProfile />} />
-            <Route path="profile/edit" element={<EditProfile />} />
-
-            {/* Attendance */}
-            <Route path="attendance" element={<Attendance />} />
-
-            {/* Fee */}
-            <Route path="fee/status" element={<FeeStatus />} />
-            <Route path="fee/challan" element={<DownloadChallan />} />
           </Route>
 
           {/* 404 Fallback */}

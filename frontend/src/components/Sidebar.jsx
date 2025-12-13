@@ -91,49 +91,6 @@ export default function Sidebar({ isOpen }) {
         ],
       },
     ],
-    
-    // --- STUDENT MENU ---
-    student: [
-      { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
-      
-      // 1. Profile (Moved Up)
-      {
-        name: "Profile",
-        icon: <Settings size={18} />,
-        submenu: [
-          { name: "View Profile", path: "/student/profile" },
-          { name: "Edit Profile", path: "/student/profile/edit" },
-        ],
-      },
-
-      // 2. Academics (Moved Down)
-      {
-        name: "Academics",
-        icon: <School size={18} />,
-        submenu: [
-          { name: "My Classroom", path: "/student/classroom" },
-        ],
-      },
-      
-      // 3. Attendance
-      {
-        name: "Attendance",
-        icon: <ClipboardList size={18} />,
-        submenu: [
-          { name: "View Attendance", path: "/student/attendance" },
-        ],
-      },
-
-      // 4. Fee
-      {
-        name: "Fee",
-        icon: <CreditCard size={18} />,
-        submenu: [
-          { name: "Fee Status", path: "/student/fee/status" },
-          { name: "Download Challan", path: "/student/fee/challan" },
-        ],
-      },
-    ],
   };
 
   const menuItems = MENU_ITEMS[user?.role] || [];
