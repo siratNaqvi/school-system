@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Auth\ForgotPasswordController; // Added Import
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\DashboardController; 
@@ -17,6 +18,10 @@ use App\Http\Controllers\Admin\StaffController;
 // 1. Authentication Routes (Public)
 Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
+    
+    // --- Forgot Password Routes ---
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetCode']);
+    Route::post('reset-password', [ForgotPasswordController::class, 'resetPassword']);
 });
 
 // 2. Protected Authentication Routes (Require Token)
