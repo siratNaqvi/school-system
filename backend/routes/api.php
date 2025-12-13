@@ -27,7 +27,7 @@ Route::group(['prefix' => 'auth'], function () {
 // 2. Protected Authentication Routes (Require Token)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
-    Route::post('me', [AuthController::class, 'me']);
+    Route::get('me', [AuthController::class, 'me']);
 
     Route::post('change-password', [AuthController::class, 'changePassword']);
 });

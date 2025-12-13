@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import axiosClient from "../api/axiosClient.js";
 
 const AuthContext = createContext({
@@ -11,6 +11,8 @@ const AuthContext = createContext({
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("ACCESS_TOKEN"));
+  const [isValidating, setIsValidating] = useState(!!localStorage.getItem("ACCESS_TOKEN"));
+  const hasInitializedRef = useRef(false);
 
   const login = async (email, password) => {
     try {
@@ -20,10 +22,12 @@ export const AuthProvider = ({ children }) => {
       setToken(access_token);
       setUser(user);
       localStorage.setItem("ACCESS_TOKEN", access_token);
+      setIsValidating(false);
       
       return { success: true, role: user.role };
     } catch (error) {
       console.error("Login Failed:", error);
+      setIsValidating(false);
       return { 
         success: false, 
         message: error.response?.data?.error || "Login failed" 
@@ -35,18 +39,39 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       setToken(null);
       localStorage.removeItem("ACCESS_TOKEN");
+      setIsValidating(false);
   };
 
   useEffect(() => {
-    if (token) {
-        axiosClient.get('/auth/me')
-            .then(({ data }) => setUser(data))
-            .catch(() => logout());
-    }
+    const initializeAuth = async () => {
+      if (hasInitializedRef.current) return;
+      hasInitializedRef.current = true;
+
+      const savedToken = localStorage.getItem("ACCESS_TOKEN");
+      
+      if (savedToken && !user) {
+        try {
+          console.log("Validating stored token...");
+          const response = await axiosClient.get('/auth/me');
+          console.log("Token validation successful:", response.data);
+          setUser(response.data);
+        } catch (error) {
+          console.error("Token validation failed:", error.response?.status, error.response?.data);
+          localStorage.removeItem("ACCESS_TOKEN");
+          setToken(null);
+        } finally {
+          setIsValidating(false);
+        }
+      } else {
+        setIsValidating(false);
+      }
+    };
+
+    initializeAuth();
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout, isValidating }}>
       {children}
     </AuthContext.Provider>
   );
