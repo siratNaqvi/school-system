@@ -12,7 +12,6 @@ import {
   Activity,
   School 
 } from "lucide-react";
-
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -165,7 +164,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <>
                   <button
                     className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md transition-colors
-                    ${openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"}`}
+                    ${openSubmenus[item.name] ? "bg-gray-800 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
                     onClick={() => toggleSubmenu(item.name)}
                   >
                     <div className="flex items-center gap-2">{item.icon} {item.name}</div>
@@ -177,7 +176,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
                   {/* Submenu Items */}
                   {openSubmenus[item.name] && (
-                    <div className="ml-6 mt-1 space-y-1 border-l border-gray-700 pl-2">
+                    <div className="ml-6 mt-1 space-y-1 border-l-2 border-gray-800 pl-2">
                       {item.submenu.map((sub) => (
                         <Link
                           key={sub.path}

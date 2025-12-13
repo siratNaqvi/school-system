@@ -30,6 +30,7 @@ import AddStaff from "./pages/Admin/Staff/AddStaff";
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
 import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
 import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
+
 // --- STUDENT FEATURES ---
 import ViewProfile from "./pages/Student/Profile/ViewProfile";
 import EditProfile from "./pages/Student/Profile/EditProfile";
@@ -61,7 +62,6 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="activities" element={<ActivityList />} />
-            
             <Route path="change-password" element={<ChangePassword />} />
 
             {/* Classes */}
@@ -81,7 +81,6 @@ function App() {
             
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />
-            <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
@@ -90,9 +89,6 @@ function App() {
             <Route path="fee/monthly" element={<FeeStructure />} />
             <Route path="fee/challan" element={<ChallanGenerator />} />
             <Route path="fee/summary" element={<FeeSummary />} />
-            <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
-            <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
-            <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
           </Route>
 
           {/* --- STAFF MODULE --- */}
@@ -114,10 +110,7 @@ function App() {
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
-            
             <Route path="change-password" element={<ChangePassword />} />
-
-         
 
             {/* Academics */}
             <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}

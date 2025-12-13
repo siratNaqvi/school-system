@@ -35,7 +35,6 @@ const authAPI = {
     const response = await apiClient.post('/auth/logout');
     
     // Remove token from localStorage
-    // Remove token from localStorage with correct key
     localStorage.removeItem('ACCESS_TOKEN');
     
     return response.data;

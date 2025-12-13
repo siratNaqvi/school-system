@@ -7,8 +7,7 @@ use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\DashboardController; 
 use App\Http\Controllers\Admin\FeeController;
-use App\Http\Controllers\Admin\StaffController; 
-
+use App\Http\Controllers\Admin\StaffController;
 
 // Student Controllers
 use App\Http\Controllers\Student\StudentProfileController;
@@ -58,15 +57,18 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     Route::put('/sections/{id}', [AcademicController::class, 'updateSection']);
     Route::delete('/sections/{id}', [AcademicController::class, 'destroySection']);
 
-    // --- Student Module ---
-    Route::get('/students', [StudentController::class, 'index']);          // List
-    Route::post('/students', [StudentController::class, 'store']);         // Create
-    Route::get('/students/{id}', [StudentController::class, 'show']);      // View Single
-    Route::put('/students/{id}', [StudentController::class, 'update']);    // Edit
-    Route::delete('/students/{id}', [StudentController::class, 'destroy']); // Delete
+    // --- Helpers ---
+    Route::get('/teachers', [AcademicController::class, 'getTeachers']);
+
+    // --- Student Module (Admin view) ---
+    Route::get('/students', [StudentController::class, 'index']);
+    Route::post('/students', [StudentController::class, 'store']);
+    Route::get('/students/{id}', [StudentController::class, 'show']);
+    Route::put('/students/{id}', [StudentController::class, 'update']);
+    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
 
     // --- Staff Module ---
-    Route::post('/staff', [StaffController::class, 'store']);              // Create Staff
+    Route::post('/staff', [StaffController::class, 'store']);
 });
 
 // 4. Admin Fee Management Routes (Require Token)
@@ -77,15 +79,6 @@ Route::prefix('admin/fees')->group(function () {
     Route::post('challan/generate', [FeeController::class, 'generateChallan']);
     Route::get('summary', [FeeController::class, 'summaryReport']);
     Route::get('challan/{id}/download', [FeeController::class, 'downloadChallan']);
-    // --- Helpers ---
-    Route::get('/teachers', [AcademicController::class, 'getTeachers']);
-
-    // --- Student Module (Admin view) ---
-    Route::get('/students', [StudentController::class, 'index']);
-    Route::post('/students', [StudentController::class, 'store']);
-    Route::get('/students/{id}', [StudentController::class, 'show']);
-    Route::put('/students/{id}', [StudentController::class, 'update']);
-    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
 });
 
 // 4. Student Module Routes (Student Access)
