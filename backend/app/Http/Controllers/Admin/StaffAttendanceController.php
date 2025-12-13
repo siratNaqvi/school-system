@@ -18,15 +18,20 @@ class StaffAttendanceController extends Controller
         try {
             $staff = StaffProfile::with('user')->get();
 
-            $staffList = $staff->map(function($member) {
+            $staffList = $staff->filter(function($member) {
+                return $member->user !== null;
+            })->map(function($member) {
                 return [
                     'id' => $member->id,
                     'name' => $member->user->name,
                     'email' => $member->user->email,
                     'designation' => $member->designation,
                     'phone' => $member->phone,
+                    'salary' => $member->salary,
+                    'joining_date' => $member->joining_date,
+                    'role' => $member->user->role,
                 ];
-            });
+            })->values();
 
             return response()->json($staffList);
         } catch (\Exception $e) {

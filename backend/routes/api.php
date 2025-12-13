@@ -75,7 +75,10 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     Route::delete('/students/{id}', [StudentController::class, 'destroy']);
 
     // --- Staff Module ---
+    Route::get('/staff', [StaffController::class, 'index']);
     Route::post('/staff', [StaffController::class, 'store']);
+    Route::put('/staff/{id}', [StaffController::class, 'update']);
+    Route::delete('/staff/{id}', [StaffController::class, 'destroy']);
     
     // --- Staff Attendance Module ---
     Route::get('/staff-attendance/list', [StaffAttendanceController::class, 'getStaffList']);

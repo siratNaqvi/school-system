@@ -29,6 +29,9 @@ import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
 import AddStaff from "./pages/Admin/Staff/AddStaff"; 
+import StaffList from "./pages/Admin/Staff/StaffList";
+import ViewStaff from "./pages/Admin/Staff/ViewStaff";
+import EditStaff from "./pages/Admin/Staff/EditStaff";
 import MarkStaffAttendance from "./pages/Admin/Staff/MarkStaffAttendance";
 import StaffAttendanceList from "./pages/Admin/Staff/StaffAttendanceList";
 import AdminStaffSalary from "./pages/Admin/Staff/AdminStaffSalary";
@@ -98,7 +101,9 @@ function App() {
             
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />
-            <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
+            <Route path="staff/manage" element={<StaffList />} />
+            <Route path="staff/view/:id" element={<ViewStaff />} />
+            <Route path="staff/edit/:id" element={<EditStaff />} />
             <Route path="staff/attendance" element={<MarkStaffAttendance />} />
             <Route path="staff/attendance-list" element={<StaffAttendanceList />} />
             <Route path="staff/salary" element={<AdminStaffSalary />} />
