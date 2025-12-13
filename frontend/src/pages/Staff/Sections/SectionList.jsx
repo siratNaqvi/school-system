@@ -9,9 +9,8 @@ export default function SectionList() {
   const fetchSections = async () => {
     setLoading(true);
     try {
-      const res = await axiosClient.get("/staff/sections");
-      // Handle both response formats
-      const sectionsData = res.data.sections || res.data || [];
+      const res = await axiosClient.get("/staff/my-sections");
+      const sectionsData = res.data || [];
       setSections(sectionsData);
     } catch (err) {
       console.error("Failed to fetch sections", err);

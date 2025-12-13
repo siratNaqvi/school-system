@@ -21,20 +21,23 @@ class StaffSectionController extends Controller
         }
 
         // Get all sections where this staff is the class teacher
-        $sections = Section::with('schoolClass')
+        $sections = Section::with('schoolClass', 'students')
             ->where('class_teacher_id', $staffProfile->id)
             ->get();
 
         if ($sections->isEmpty()) {
-            return response()->json(['message' => 'No sections assigned'], 404);
+            return response()->json([]);
         }
 
         // Format sections for safe output
         $result = $sections->map(function ($section) {
+            $className = optional($section->schoolClass)->name ?? 'Not assigned';
             return [
                 'id' => $section->id,
                 'name' => $section->name,
-                'school_class' => optional($section->schoolClass)->name ?? 'Not assigned',
+                'school_class' => $className,
+                'full_name' => "{$className} - {$section->name}",
+                'student_count' => $section->students->count(),
             ];
         });
 
