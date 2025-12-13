@@ -7,11 +7,13 @@ import {
   BookOpen,
   ClipboardList,
   CreditCard,
-  FileText,
   Settings,
   ChevronDown,
+  Activity,
+  School 
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth();
@@ -22,8 +24,11 @@ export default function Sidebar({ isOpen, onClose }) {
     setOpenSubmenus((prev) => ({ ...prev, [name]: !prev[name] }));
 
   const MENU_ITEMS = {
+    // --- ADMIN MENU ---
     admin: [
       { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+      { name: "Activities", path: "/admin/activities", icon: <Activity size={18} /> },
+
       {
         name: "Classes",
         icon: <BookOpen size={18} />,
@@ -70,6 +75,8 @@ export default function Sidebar({ isOpen, onClose }) {
         ],
       },
     ],
+    
+    // --- STAFF MENU ---
     staff: [
       { name: "Dashboard", path: "/staff/dashboard", icon: <LayoutDashboard size={18} /> },
       {
@@ -89,20 +96,48 @@ export default function Sidebar({ isOpen, onClose }) {
         ],
       },
     ],
+    
+    // --- STUDENT MENU ---
     student: [
       { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
+      
+      // 1. Profile (Moved Up)
       {
-        name: "My Profile",
+        name: "Profile",
         icon: <Settings size={18} />,
         submenu: [
           { name: "View Profile", path: "/student/profile" },
           { name: "Edit Profile", path: "/student/profile/edit" },
         ],
       },
-      { name: "Courses", path: "/student/courses", icon: <BookOpen size={18} /> },
-      { name: "Attendance", path: "/student/attendance", icon: <ClipboardList size={18} /> },
-      { name: "Fee Status", path: "/student/fee", icon: <CreditCard size={18} /> },
-      { name: "Download Challan", path: "/student/challan", icon: <FileText size={18} /> },
+
+      // 2. Academics (Moved Down)
+      {
+        name: "Academics",
+        icon: <School size={18} />,
+        submenu: [
+          { name: "My Classroom", path: "/student/classroom" },
+        ],
+      },
+      
+      // 3. Attendance
+      {
+        name: "Attendance",
+        icon: <ClipboardList size={18} />,
+        submenu: [
+          { name: "View Attendance", path: "/student/attendance" },
+        ],
+      },
+
+      // 4. Fee
+      {
+        name: "Fee",
+        icon: <CreditCard size={18} />,
+        submenu: [
+          { name: "Fee Status", path: "/student/fee/status" },
+          { name: "Download Challan", path: "/student/fee/challan" },
+        ],
+      },
     ],
   };
 
@@ -140,6 +175,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     />
                   </button>
 
+                  {/* Submenu Items */}
                   {openSubmenus[item.name] && (
                     <div className="ml-6 mt-1 space-y-1 border-l border-gray-700 pl-2">
                       {item.submenu.map((sub) => (
@@ -160,6 +196,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   )}
                 </>
               ) : (
+                // Single Link Item
                 <Link
                   to={item.path}
                   className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors

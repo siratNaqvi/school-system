@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
 // --- LAYOUTS ---
@@ -14,7 +14,7 @@ import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
 
-// --- ADMIN FEATURES (Real Components) ---
+// --- ADMIN FEATURES ---
 import ClassManager from "./pages/Admin/Academics/ClassManager";
 import SectionManager from "./pages/Admin/Academics/SectionManager";
 import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
@@ -30,6 +30,13 @@ import AddStaff from "./pages/Admin/Staff/AddStaff";
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
 import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
 import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
+// --- STUDENT FEATURES ---
+import ViewProfile from "./pages/Student/Profile/ViewProfile";
+import EditProfile from "./pages/Student/Profile/EditProfile";
+import Attendance from "./pages/Student/Attendance/Attendance";
+import FeeStatus from "./pages/Student/Fees/FeeStatus";
+import DownloadChallan from "./pages/Student/Fees/downloadChallan";
+import Classroom from "./pages/Student/Academics/Classroom"; // ✅ Added Import
 
 // --- DUMMY PAGE (For incomplete features) ---
 const DummyPage = ({ title }) => (
@@ -74,6 +81,7 @@ function App() {
             
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />
+            <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
@@ -82,9 +90,12 @@ function App() {
             <Route path="fee/monthly" element={<FeeStructure />} />
             <Route path="fee/challan" element={<ChallanGenerator />} />
             <Route path="fee/summary" element={<FeeSummary />} />
+            <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
+            <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
+            <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
           </Route>
 
-          {/* --- STAFF MODULE (Placeholder) --- */}
+          {/* --- STAFF MODULE --- */}
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StaffDashboard />} />
@@ -99,7 +110,7 @@ function App() {
             <Route path="students/attendance" element={<DummyPage title="Take Attendance" />} />
           </Route>
 
-          {/* --- STUDENT MODULE (Placeholder) --- */}
+          {/* --- STUDENT MODULE --- */}
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
@@ -112,6 +123,20 @@ function App() {
             <Route path="attendance" element={<DummyPage title="Attendance" />} />
             <Route path="fee" element={<DummyPage title="Fee Status" />} />
             <Route path="challan" element={<DummyPage title="Download Challan" />} />
+
+            {/* Academics */}
+            <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}
+
+            {/* Profile */}
+            <Route path="profile" element={<ViewProfile />} />
+            <Route path="profile/edit" element={<EditProfile />} />
+
+            {/* Attendance */}
+            <Route path="attendance" element={<Attendance />} />
+
+            {/* Fee */}
+            <Route path="fee/status" element={<FeeStatus />} />
+            <Route path="fee/challan" element={<DownloadChallan />} />
           </Route>
 
           {/* 404 Fallback */}
