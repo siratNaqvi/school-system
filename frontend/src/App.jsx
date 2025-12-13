@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
 // --- LAYOUTS ---
@@ -12,7 +12,7 @@ import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 import StaffDashboard from "./pages/Staff/Dashboard/DashboardHome";
 import StudentDashboard from "./pages/Student/Dashboard/DashboardHome";
 
-// --- ADMIN FEATURES (Real Components) ---
+// --- ADMIN FEATURES ---
 import ClassManager from "./pages/Admin/Academics/ClassManager";
 import SectionManager from "./pages/Admin/Academics/SectionManager";
 import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
@@ -20,6 +20,14 @@ import StudentList from "./pages/Admin/Students/StudentList";
 import EditStudent from "./pages/Admin/Students/EditStudent";
 import ViewStudent from "./pages/Admin/Students/ViewStudent";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
+
+// --- STUDENT FEATURES ---
+import ViewProfile from "./pages/Student/Profile/ViewProfile";
+import EditProfile from "./pages/Student/Profile/EditProfile";
+import Attendance from "./pages/Student/Attendance/Attendance";
+import FeeStatus from "./pages/Student/Fees/FeeStatus";
+import DownloadChallan from "./pages/Student/Fees/downloadChallan";
+import Classroom from "./pages/Student/Academics/Classroom"; // ✅ Added Import
 
 // --- DUMMY PAGE (For incomplete features) ---
 const DummyPage = ({ title }) => (
@@ -44,11 +52,11 @@ function App() {
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="activities" element={<ActivityList />} />
             
-            {/* Classes: Both routes load ClassManager (Modal handles /add) */}
+            {/* Classes */}
             <Route path="classes" element={<ClassManager />} />
             <Route path="classes/add" element={<ClassManager />} />
             
-            {/* Sections: Both routes load SectionManager (Modal handles /add) */}
+            {/* Sections */}
             <Route path="sections" element={<SectionManager />} />
             <Route path="sections/add" element={<SectionManager />} />
             
@@ -59,19 +67,19 @@ function App() {
             <Route path="students/edit/:id" element={<EditStudent />} />
             <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
             
-            {/* Staff Management (Placeholders) */}
+            {/* Staff Management */}
             <Route path="staff/add" element={<DummyPage title="Add Staff" />} />
             <Route path="staff/manage" element={<DummyPage title="Manage Staff" />} />
             <Route path="staff/attendance" element={<DummyPage title="Staff Attendance" />} />
             <Route path="staff/salary" element={<DummyPage title="Salary Records" />} />
             
-            {/* Fee Management (Placeholders) */}
+            {/* Fee Management */}
             <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
             <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
             <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
           </Route>
 
-          {/* --- STAFF MODULE (Placeholder) --- */}
+          {/* --- STAFF MODULE --- */}
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StaffDashboard />} />
@@ -83,16 +91,24 @@ function App() {
             <Route path="students/attendance" element={<DummyPage title="Take Attendance" />} />
           </Route>
 
-          {/* --- STUDENT MODULE (Placeholder) --- */}
+          {/* --- STUDENT MODULE --- */}
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
-            <Route path="profile" element={<DummyPage title="View Profile" />} />
-            <Route path="profile/edit" element={<DummyPage title="Edit Profile" />} />
-            <Route path="courses" element={<DummyPage title="Courses" />} />
-            <Route path="attendance" element={<DummyPage title="Attendance" />} />
-            <Route path="fee" element={<DummyPage title="Fee Status" />} />
-            <Route path="challan" element={<DummyPage title="Download Challan" />} />
+
+            {/* Academics */}
+            <Route path="classroom" element={<Classroom />} /> {/* ✅ New Route */}
+
+            {/* Profile */}
+            <Route path="profile" element={<ViewProfile />} />
+            <Route path="profile/edit" element={<EditProfile />} />
+
+            {/* Attendance */}
+            <Route path="attendance" element={<Attendance />} />
+
+            {/* Fee */}
+            <Route path="fee/status" element={<FeeStatus />} />
+            <Route path="fee/challan" element={<DownloadChallan />} />
           </Route>
 
           {/* 404 Fallback */}

@@ -4,10 +4,10 @@
  */
 
 export { default as apiClient } from './axiosClient';
-export { default as authAPI } from './auth';
+export { default as authAPI } from './authAPI';
 
 // Export all services as a single object for convenience
-import authAPI from './auth';
+import authAPI from './authAPI';
 
 const API = {
   auth: authAPI,

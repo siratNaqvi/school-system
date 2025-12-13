@@ -7,12 +7,12 @@ import {
   BookOpen,
   ClipboardList,
   CreditCard,
-  FileText,
   Settings,
   LogOut,
   ChevronDown,
+  Activity,
+  School 
 } from "lucide-react";
-// FIX: Added .jsx extension to resolve build error
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -24,8 +24,10 @@ export default function Sidebar({ isOpen, onClose }) {
     setOpenSubmenus((prev) => ({ ...prev, [name]: !prev[name] }));
 
   const MENU_ITEMS = {
+    // --- ADMIN MENU ---
     admin: [
       { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+      { name: "Activities", path: "/admin/activities", icon: <Activity size={18} /> },
 
       {
         name: "Classes",
@@ -59,7 +61,6 @@ export default function Sidebar({ isOpen, onClose }) {
         name: "Students",
         icon: <GraduationCap size={18} />,
         submenu: [
-          // --- UPDATED: Changed Name and Path ---
           { name: "Register Student", path: "/admin/students/register" },
           { name: "Student List", path: "/admin/students/list" },
           { name: "Attendance", path: "/admin/students/attendance" },
@@ -76,6 +77,8 @@ export default function Sidebar({ isOpen, onClose }) {
         ],
       },
     ],
+    
+    // --- STAFF MENU ---
     staff: [
       { name: "Dashboard", path: "/staff/dashboard", icon: <LayoutDashboard size={18} /> },
       {
@@ -95,20 +98,48 @@ export default function Sidebar({ isOpen, onClose }) {
         ],
       },
     ],
+    
+    // --- STUDENT MENU ---
     student: [
       { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
+      
+      // 1. Profile (Moved Up)
       {
-        name: "My Profile",
+        name: "Profile",
         icon: <Settings size={18} />,
         submenu: [
           { name: "View Profile", path: "/student/profile" },
           { name: "Edit Profile", path: "/student/profile/edit" },
         ],
       },
-      { name: "Courses", path: "/student/courses", icon: <BookOpen size={18} /> },
-      { name: "Attendance", path: "/student/attendance", icon: <ClipboardList size={18} /> },
-      { name: "Fee Status", path: "/student/fee", icon: <CreditCard size={18} /> },
-      { name: "Download Challan", path: "/student/challan", icon: <FileText size={18} /> },
+
+      // 2. Academics (Moved Down)
+      {
+        name: "Academics",
+        icon: <School size={18} />,
+        submenu: [
+          { name: "My Classroom", path: "/student/classroom" },
+        ],
+      },
+      
+      // 3. Attendance
+      {
+        name: "Attendance",
+        icon: <ClipboardList size={18} />,
+        submenu: [
+          { name: "View Attendance", path: "/student/attendance" },
+        ],
+      },
+
+      // 4. Fee
+      {
+        name: "Fee",
+        icon: <CreditCard size={18} />,
+        submenu: [
+          { name: "Fee Status", path: "/student/fee/status" },
+          { name: "Download Challan", path: "/student/fee/challan" },
+        ],
+      },
     ],
   };
 
@@ -135,27 +166,28 @@ export default function Sidebar({ isOpen, onClose }) {
               {item.submenu ? (
                 <>
                   <button
-                    className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md
-                    ${openSubmenus[item.name] ? "bg-gray-800" : "hover:bg-gray-800"}`}
+                    className={`w-full px-3 py-2 flex justify-between text-sm items-center rounded-md transition-colors
+                    ${openSubmenus[item.name] ? "bg-gray-800 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
                     onClick={() => toggleSubmenu(item.name)}
                   >
                     <div className="flex items-center gap-2">{item.icon} {item.name}</div>
                     <ChevronDown
                       size={16}
-                      className={`transition-transform ${openSubmenus[item.name] ? "rotate-180" : ""}`}
+                      className={`transition-transform duration-200 ${openSubmenus[item.name] ? "rotate-180" : ""}`}
                     />
                   </button>
 
+                  {/* Submenu Items */}
                   {openSubmenus[item.name] && (
-                    <div className="ml-6 mt-1 space-y-1">
+                    <div className="ml-6 mt-1 space-y-1 border-l-2 border-gray-800 pl-2">
                       {item.submenu.map((sub) => (
                         <Link
                           key={sub.path}
                           to={sub.path}
-                          className={`block text-xs px-3 py-2 rounded-md
+                          className={`block text-xs px-3 py-2 rounded-md transition-colors
                           ${
                             location.pathname === sub.path
-                              ? "bg-blue-600 text-white"
+                              ? "bg-blue-600 text-white font-medium"
                               : "text-gray-400 hover:bg-gray-800 hover:text-white"
                           }`}
                         >
@@ -166,10 +198,11 @@ export default function Sidebar({ isOpen, onClose }) {
                   )}
                 </>
               ) : (
+                // Single Link Item
                 <Link
                   to={item.path}
-                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md
-                  ${isActive ? "bg-blue-600 text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors
+                  ${isActive ? "bg-blue-600 text-white font-medium" : "text-gray-400 hover:bg-gray-800 hover:text-white"}`}
                 >
                   {item.icon} {item.name}
                 </Link>
@@ -182,7 +215,7 @@ export default function Sidebar({ isOpen, onClose }) {
       {/* Logout */}
       <div className="p-4 border-t border-gray-800">
         <button
-          className="w-full flex gap-2 items-center px-3 py-2 text-sm text-red-400 rounded-md hover:bg-gray-800"
+          className="w-full flex gap-2 items-center px-3 py-2 text-sm text-red-400 rounded-md hover:bg-gray-800 transition-colors"
           onClick={logout}
         >
           <LogOut size={18} /> Logout

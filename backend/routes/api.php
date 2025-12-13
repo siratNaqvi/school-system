@@ -4,7 +4,13 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
-use App\Http\Controllers\Admin\DashboardController; // Corrected Namespace
+use App\Http\Controllers\Admin\DashboardController;
+
+// Student Controllers
+use App\Http\Controllers\Student\StudentProfileController;
+use App\Http\Controllers\Student\StudentFeeController;
+use App\Http\Controllers\Student\StudentAttendanceController;
+use App\Http\Controllers\Student\StudentDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,30 +31,50 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
 
 // 3. Admin Dashboard Routes (Require Token)
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
-    
+
     // --- Dashboard ---
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/activities', [DashboardController::class, 'getAllActivities']);
 
     // --- Academic Module (Classes) ---
-    Route::get('/classes', [AcademicController::class, 'index']);          
-    Route::post('/classes', [AcademicController::class, 'storeClass']);    
-    Route::put('/classes/{id}', [AcademicController::class, 'updateClass']); 
-    Route::delete('/classes/{id}', [AcademicController::class, 'destroyClass']); 
+    Route::get('/classes', [AcademicController::class, 'index']);
+    Route::post('/classes', [AcademicController::class, 'storeClass']);
+    Route::put('/classes/{id}', [AcademicController::class, 'updateClass']);
+    Route::delete('/classes/{id}', [AcademicController::class, 'destroyClass']);
 
     // --- Academic Module (Sections) ---
-    Route::get('/sections', [AcademicController::class, 'getSections']);   
-    Route::post('/sections', [AcademicController::class, 'storeSection']); 
-    Route::put('/sections/{id}', [AcademicController::class, 'updateSection']); 
-    Route::delete('/sections/{id}', [AcademicController::class, 'destroySection']); 
-    
-    // --- Helpers ---
-    Route::get('/teachers', [AcademicController::class, 'getTeachers']);   
+    Route::get('/sections', [AcademicController::class, 'getSections']);
+    Route::post('/sections', [AcademicController::class, 'storeSection']);
+    Route::put('/sections/{id}', [AcademicController::class, 'updateSection']);
+    Route::delete('/sections/{id}', [AcademicController::class, 'destroySection']);
 
-    // --- Student Module ---
-    Route::get('/students', [StudentController::class, 'index']);          // List
-    Route::post('/students', [StudentController::class, 'store']);         // Create
-    Route::get('/students/{id}', [StudentController::class, 'show']);      // View Single
-    Route::put('/students/{id}', [StudentController::class, 'update']);    // Edit
-    Route::delete('/students/{id}', [StudentController::class, 'destroy']); // Delete
+    // --- Helpers ---
+    Route::get('/teachers', [AcademicController::class, 'getTeachers']);
+
+    // --- Student Module (Admin view) ---
+    Route::get('/students', [StudentController::class, 'index']);
+    Route::post('/students', [StudentController::class, 'store']);
+    Route::get('/students/{id}', [StudentController::class, 'show']);
+    Route::put('/students/{id}', [StudentController::class, 'update']);
+    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
+});
+
+// 4. Student Module Routes (Student Access)
+Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
+
+    // --- Dashboard Home (Stats) ---
+    Route::get('/dashboard', [StudentDashboardController::class, 'index']);
+
+    // --- Profile ---
+    Route::get('/profile', [StudentProfileController::class, 'viewProfile']);
+    Route::put('/profile', [StudentProfileController::class, 'updateProfile']);
+    Route::get('/classroom', [StudentProfileController::class, 'getClassroom']);
+    // --- Attendance ---
+    // Fixed: Removed extra '/student' prefix. URL is now /api/student/attendance
+    Route::get('/attendance', [StudentAttendanceController::class, 'getAttendance']);
+
+    // --- Fees & Challans ---
+    Route::get('/fee/status', [StudentFeeController::class, 'feeStatus']);            // Fee summary & status
+    Route::get('/fee/challans', [StudentFeeController::class, 'listChallans']);       // List all challans
+    Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']); // Download PDF
 });
