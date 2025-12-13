@@ -3,12 +3,15 @@ import { Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import Sidebar from "../components/Sidebar.jsx";
 import Navbar from "../components/Navbar.jsx";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 export default function StaffLayout() {
-  const { token } = useAuth();
+  const { token, user, loadingUser } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  if (!token) return <Navigate to="/login" replace />;
+  if (loadingUser) return <LoadingSkeleton />;
+  if (!token || !user) return <Navigate to="/login" replace />;
+  if (user.role !== "staff") return <Navigate to={`/${user.role}/dashboard`} replace />;
 
   return (
     <div className="flex min-h-screen bg-gray-50">

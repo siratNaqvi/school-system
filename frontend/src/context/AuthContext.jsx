@@ -4,6 +4,7 @@ import axiosClient from "../api/axiosClient.js";
 const AuthContext = createContext({
   user: null,
   token: null,
+  loadingUser: true,
   login: (email, password) => {},
   logout: () => {},
 });
@@ -11,6 +12,7 @@ const AuthContext = createContext({
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("ACCESS_TOKEN"));
+  const [loadingUser, setLoadingUser] = useState(true);
 
   const login = async (email, password) => {
     try {
@@ -38,15 +40,27 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    if (token) {
-        axiosClient.get('/auth/me')
-            .then(({ data }) => setUser(data))
-            .catch(() => logout());
-    }
+    const checkAuth = async () => {
+      const storedToken = localStorage.getItem("ACCESS_TOKEN");
+      
+      if (storedToken) {
+        setToken(storedToken);
+        try {
+          const { data } = await axiosClient.post('/auth/me');
+          setUser(data);
+        } catch (error) {
+          console.error("Auth check failed:", error);
+          logout();
+        }
+      }
+      setLoadingUser(false);
+    };
+
+    checkAuth();
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, loadingUser, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
