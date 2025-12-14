@@ -25,7 +25,7 @@ import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
 import StudentList from "./pages/Admin/Students/StudentList";
 import EditStudent from "./pages/Admin/Students/EditStudent";
 import ViewStudent from "./pages/Admin/Students/ViewStudent";
-import StudentAttendance from "./pages/Admin/Students/Attendance";
+import StudentAttendance from "./pages/Admin/Students/StudentAttendance.jsx";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
