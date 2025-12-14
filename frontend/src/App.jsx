@@ -25,6 +25,7 @@ import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
 import StudentList from "./pages/Admin/Students/StudentList";
 import EditStudent from "./pages/Admin/Students/EditStudent";
 import ViewStudent from "./pages/Admin/Students/ViewStudent";
+import StudentAttendance from "./pages/Admin/Students/Attendance";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
@@ -97,7 +98,7 @@ function App() {
             <Route path="students/list" element={<StudentList />} />
             <Route path="students/view/:id" element={<ViewStudent />} />
             <Route path="students/edit/:id" element={<EditStudent />} />
-            <Route path="students/attendance" element={<DummyPage title="Student Attendance" />} />
+            <Route path="students/attendance" element={<StudentAttendance />} />
             
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />

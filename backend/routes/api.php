@@ -1,23 +1,28 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+// --- Authentication Controllers ---
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+
+// --- Admin Controllers ---
 use App\Http\Controllers\Admin\AcademicController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeeController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\StaffAttendanceController;
+use App\Http\Controllers\Admin\StudentAttendanceController;
 use App\Http\Controllers\Admin\StaffSalaryController;
 
-// Student Controllers
+// --- Student Portal Controllers ---
 use App\Http\Controllers\Student\StudentProfileController;
 use App\Http\Controllers\Student\StudentFeeController;
-use App\Http\Controllers\Student\StudentAttendanceController;
+use App\Http\Controllers\Student\StudentAttendanceController as StudentPortalAttendanceController; // Aliased to avoid conflict
 use App\Http\Controllers\Student\StudentDashboardController;
 
-// Staff Controllers
+// --- Staff Portal Controllers ---
 use App\Http\Controllers\Staff\StaffController as StaffAuthController;
 use App\Http\Controllers\Staff\StaffSectionController;
 use App\Http\Controllers\Staff\StaffStudentController;
@@ -29,7 +34,9 @@ use App\Http\Controllers\Staff\StaffDashboardController;
 |--------------------------------------------------------------------------
 */
 
-// 1. Public Auth Routes
+// ==========================================
+// 1. PUBLIC AUTH ROUTES
+// ==========================================
 Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
     
@@ -38,16 +45,22 @@ Route::group(['prefix' => 'auth'], function () {
     Route::post('reset-password', [ForgotPasswordController::class, 'resetPassword']);
 });
 
-// 2. Protected Auth Routes (JWT required)
+// ==========================================
+// 2. PROTECTED AUTH ROUTES (JWT Required)
+// ==========================================
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
-
+    
+    // --- Change Password ---
     Route::post('change-password', [AuthController::class, 'changePassword']);
 });
 
-// 3. Admin Routes (JWT protected)
+// ==========================================
+// 3. ADMIN ROUTES (JWT Protected)
+// ==========================================
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
+    
     // --- Dashboard ---
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/activities', [DashboardController::class, 'getAllActivities']);
@@ -89,13 +102,25 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'admin'], function () {
     Route::get('/staff-attendance/history/{staffId}', [StaffAttendanceController::class, 'getStaffAttendanceHistory']);
     Route::delete('/staff-attendance/{id}', [StaffAttendanceController::class, 'deleteAttendance']);
     
+    // --- Student Attendance Module ---
+    Route::get('/student-attendance/list', [StudentAttendanceController::class, 'getStudentList']);
+    Route::post('/student-attendance/mark', [StudentAttendanceController::class, 'markAttendance']);
+    Route::post('/student-attendance/mark-bulk', [StudentAttendanceController::class, 'markBulkAttendance']);
+    Route::get('/student-attendance/records', [StudentAttendanceController::class, 'getAttendanceRecords']);
+    Route::get('/student-attendance/summary', [StudentAttendanceController::class, 'getAttendanceSummary']);
+    Route::get('/student-attendance/history/{studentId}', [StudentAttendanceController::class, 'getStudentAttendanceHistory']);
+    Route::delete('/student-attendance/{id}', [StudentAttendanceController::class, 'deleteAttendance']);
+    Route::get('/student-attendance/export', [StudentAttendanceController::class, 'exportAttendanceCSV']);
+    
     // --- Staff Salary Module ---
     Route::get('/staff-salary', [StaffSalaryController::class, 'index']);
     Route::get('/staff-salary/{id}', [StaffSalaryController::class, 'show']);
     Route::put('/staff-salary/{id}', [StaffSalaryController::class, 'update']);
 });
 
-// 4. Admin Fee Management Routes (Require Token)
+// ==========================================
+// 4. ADMIN FEE MANAGEMENT
+// ==========================================
 Route::prefix('admin/fees')->group(function () {
     Route::get('structure', [FeeController::class, 'indexStructuralFee']);
     Route::post('structure', [FeeController::class, 'storeFeeStructure']);
@@ -105,7 +130,9 @@ Route::prefix('admin/fees')->group(function () {
     Route::get('challan/{id}/download', [FeeController::class, 'downloadChallan']);
 });
 
-// 5. Student Module Routes (Student Access)
+// ==========================================
+// 5. STUDENT PORTAL ROUTES
+// ==========================================
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     // --- Dashboard Home (Stats) ---
     Route::get('/dashboard', [StudentDashboardController::class, 'index']);
@@ -116,7 +143,8 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     Route::get('/classroom', [StudentProfileController::class, 'getClassroom']);
     
     // --- Attendance ---
-    Route::get('/attendance', [StudentAttendanceController::class, 'getAttendance']);
+    // Note: Using the aliased controller name to avoid conflict with Admin StudentAttendanceController
+    Route::get('/attendance', [StudentPortalAttendanceController::class, 'getAttendance']);
 
     // --- Fees & Challans ---
     Route::get('/fee/status', [StudentFeeController::class, 'feeStatus']);
@@ -124,7 +152,9 @@ Route::group(['middleware' => 'auth.jwt', 'prefix' => 'student'], function () {
     Route::get('/fee/challan/{id}/download', [StudentFeeController::class, 'downloadChallan']);
 });
 
-// 7. Staff Routes (JWT protected)
+// ==========================================
+// 6. STAFF PORTAL ROUTES
+// ==========================================
 Route::group(['middleware' => 'auth.jwt', 'prefix' => 'staff'], function() {
 
     // --- Staff Profile ---
