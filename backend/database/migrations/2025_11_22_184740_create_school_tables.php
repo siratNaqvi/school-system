@@ -65,34 +65,6 @@ return new class extends Migration
             $table->enum('status', ['present', 'absent', 'late']);
             $table->timestamps();
         });
-
-        // 6. Fees
-        Schema::create('fee_structures', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('school_class_id')->constrained()->onDelete('cascade');
-            $table->decimal('tuition_fee', 10, 2);
-            $table->string('description')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('fee_challans', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('student_id')->constrained('student_profiles')->onDelete('cascade');
-            $table->decimal('amount_payable', 10, 2);
-            $table->date('due_date');
-            $table->string('generated_month');
-            $table->enum('status', ['paid', 'unpaid', 'partial'])->default('unpaid');
-            $table->timestamps();
-        });
-
-        Schema::create('fee_payments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('fee_challan_id')->constrained()->onDelete('cascade');
-            $table->decimal('paid_amount', 10, 2);
-            $table->date('paid_date');
-            $table->string('payment_method')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void

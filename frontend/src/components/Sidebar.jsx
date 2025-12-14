@@ -10,7 +10,7 @@ import {
   FileText,
   Settings,
   ChevronDown,
-  School 
+  School
 } from "lucide-react";
 // FIX: Added .jsx extension to resolve build error
 import { useAuth } from "../context/AuthContext.jsx";
@@ -48,9 +48,10 @@ export default function Sidebar({ isOpen }) {
         submenu: [
           { name: "Add Staff", path: "/admin/staff/add" },
           { name: "Manage Staff", path: "/admin/staff/manage" },
-        { name: "Mark Attendance", path: "/admin/staff/attendance" }, // ✅ UPDATED
-    { name: "Attendance Records", path: "/admin/staff/attendance-list" }, // ✅ ADD THIS
+          { name: "Mark Attendance", path: "/admin/staff/attendance" }, // ✅ UPDATED
+          { name: "Attendance Records", path: "/admin/staff/attendance-list" }, // ✅ ADD THIS
           { name: "Salary Records", path: "/admin/staff/salary" },
+          { name: "Salary Status", path: "/admin/staff/salary/history" },
         ],
       },
       {
@@ -66,8 +67,9 @@ export default function Sidebar({ isOpen }) {
         name: "Fee Module",
         icon: <CreditCard size={18} />,
         submenu: [
-          { name: "Fee Structures", path: "/admin/fee/monthly" },
+          { name: "Fee Structures", path: "/admin/fee/structure" },
           { name: "Generate Challan", path: "/admin/fee/challan" },
+          { name: "Payment Status", path: "/admin/fee/payment-status" },
           { name: "Fee Summary", path: "/admin/fee/summary" },
         ],
       },
@@ -110,7 +112,7 @@ export default function Sidebar({ isOpen }) {
 
     student: [
       { name: "Dashboard", path: "/student/dashboard", icon: <LayoutDashboard size={18} /> },
-      
+
       // 1. Profile (Moved Up)
       {
         name: "Profile",
@@ -129,7 +131,7 @@ export default function Sidebar({ isOpen }) {
           { name: "My Classroom", path: "/student/classroom" },
         ],
       },
-      
+
       // 3. Attendance
       {
         name: "Attendance",
@@ -191,11 +193,10 @@ export default function Sidebar({ isOpen }) {
                           key={sub.path}
                           to={sub.path}
                           className={`block text-xs px-3 py-2 rounded-md transition-colors
-                          ${
-                            location.pathname === sub.path
+                          ${location.pathname === sub.path
                               ? "bg-blue-600 text-white font-medium"
                               : "text-gray-400 hover:bg-gray-800 hover:text-white"
-                          }`}
+                            }`}
                         >
                           {sub.name}
                         </Link>
@@ -217,7 +218,7 @@ export default function Sidebar({ isOpen }) {
           );
         })}
       </nav>
-      
+
       {/* Logout button removed as requested */}
     </div>
   );

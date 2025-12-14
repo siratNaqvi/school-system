@@ -22,7 +22,6 @@ class StudentFeeController extends Controller
             return response()->json(['error' => 'Student profile not found'], 404);
         }
 
-        // Get all challans
         $fees = FeeChallan::where('student_id', $student->id)
             ->orderBy('due_date', 'desc')
             ->get()
@@ -30,22 +29,22 @@ class StudentFeeController extends Controller
                 $status = $this->computeStatus($challan);
                 return [
                     'id' => $challan->id,
-                    // FIX: Use Due Date for month name so Nov bills show as "November"
-                    'month' => Carbon::parse($challan->due_date)->format('F Y'),
-                    // FIX: Map 'amount_payable' to 'amount' so frontend sees the value
-                    'amount' => $challan->amount_payable, 
+                    'month' => $challan->fee_month,
+                    'amount' => $challan->total_amount, 
+                    'paidAmount' => $challan->paid_amount,
+                    'remainingAmount' => $challan->total_amount - $challan->paid_amount,
                     'dueDate' => $challan->due_date->format('Y-m-d'),
-                    'paidDate' => $status === 'paid' ? $challan->updated_at : null,
+                    'paidDate' => $status === 'paid' ? $challan->updated_at->format('Y-m-d') : null,
                     'status' => $status,
+                    'challanNo' => $challan->challan_no,
                 ];
             });
 
-        // Compute summary using the mapped collection
         $summary = [
             'totalAmount' => $fees->sum('amount'),
-            'paidAmount' => $fees->where('status', 'paid')->sum('amount'),
-            'pendingAmount' => $fees->where('status', 'pending')->sum('amount'),
-            'overdueAmount' => $fees->where('status', 'overdue')->sum('amount'),
+            'paidAmount' => $fees->sum('paidAmount'),
+            'pendingAmount' => $fees->sum('remainingAmount'),
+            'overdueCount' => $fees->where('status', 'overdue')->count(),
         ];
 
         return response()->json([
@@ -76,20 +75,21 @@ class StudentFeeController extends Controller
         }
 
         $challans = FeeChallan::where('student_id', $student->id)
+            ->with(['student', 'schoolClass'])
             ->orderBy('due_date', 'desc')
             ->get()
             ->map(function ($challan) use ($student) {
                 return [
                     'id' => $challan->id,
-                    'student_name' => $student->name ?? 'N/A',
-                    'admission_number' => $student->admission_number ?? 'N/A',
-                    'class_name' => $student->class->name ?? 'N/A',
-                    'month' => Carbon::parse($challan->due_date)->format('F Y'),
-                    // FIX: Map amount_payable
-                    'amount' => $challan->amount_payable, 
-                    'due_date' => $challan->due_date,
-                    'issue_date' => $challan->issue_date,
-                    'challan_number' => $challan->challan_number ?? 'CH-'.$challan->id,
+                    'studentName' => $student->user->name ?? 'N/A',
+                    'admissionNumber' => $student->admission_number ?? 'N/A',
+                    'className' => $challan->schoolClass->name ?? 'N/A',
+                    'month' => $challan->fee_month,
+                    'amount' => $challan->total_amount, 
+                    'paidAmount' => $challan->paid_amount,
+                    'dueDate' => $challan->due_date->format('Y-m-d'),
+                    'issueDate' => $challan->issue_date->format('Y-m-d'),
+                    'challanNo' => $challan->challan_no,
                     'status' => $challan->status,
                 ];
             });
@@ -105,23 +105,32 @@ class StudentFeeController extends Controller
         $user = JWTAuth::parseToken()->authenticate();
         $student = $user->studentProfile;
 
-        // FIX: Removed ->whereIn('status', ['pending']) so PAID challans can also be downloaded
         $challan = FeeChallan::where('id', $id)
             ->where('student_id', $student->id)
+            ->with(['student.user', 'student.section', 'schoolClass'])
             ->first();
 
         if (!$challan) {
             return response()->json(['error' => 'Challan not found'], 404);
         }
 
-        $filePath = "challans/{$challan->challan_number}.pdf";
+        $data = [
+            'challanNo' => $challan->challan_no,
+            'issueDate' => $challan->issue_date->format('d-M-Y'),
+            'dueDate' => $challan->due_date->format('d-M-Y'),
+            'month' => $challan->fee_month,
+            'studentName' => $challan->student->user->name,
+            'parentName' => $challan->student->parent_name ?? 'N/A',
+            'admissionNumber' => $challan->student->admission_number,
+            'className' => $challan->schoolClass->name,
+            'section' => $challan->student->section->name,
+            'feeDetails' => $challan->fee_details,
+            'totalAmount' => $challan->total_amount,
+            'paidAmount' => $challan->paid_amount,
+            'remainingAmount' => $challan->total_amount - $challan->paid_amount,
+            'status' => $challan->status,
+        ];
 
-        // Check if file exists in storage/app/public/challans
-        if (!Storage::disk('public')->exists($filePath)) {
-            // OPTIONAL: If using dummy data, generate a fake PDF on the fly or return error
-            return response()->json(['error' => 'PDF file not found (Dummy data)'], 404);
-        }
-
-        return response()->download(storage_path("app/public/{$filePath}"));
+        return response()->json($data);
     }
 }

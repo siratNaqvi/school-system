@@ -20,14 +20,14 @@ class DashboardController extends Controller
         $totalStudents = StudentProfile::count();
         $totalStaff = StaffProfile::count();
         $totalClasses = SchoolClass::count();
-        $totalRevenue = FeePayment::sum('paid_amount');
+        $totalRevenue = FeePayment::sum('amount_paid');
 
         // 2. Revenue Chart Data - Monthly (Current Year) & Yearly
         $currentYear = date('Y');
-        
+
         // Monthly Revenue for Current Year
-        $monthlyRevenue = FeePayment::selectRaw('MONTH(paid_date) as month, SUM(paid_amount) as total')
-            ->whereYear('paid_date', $currentYear)
+        $monthlyRevenue = FeePayment::selectRaw('MONTH(payment_date) as month, SUM(amount_paid) as total')
+            ->whereYear('payment_date', $currentYear)
             ->groupBy('month')
             ->orderBy('month')
             ->get();
@@ -39,8 +39,8 @@ class DashboardController extends Controller
         }
 
         // Yearly Revenue (Last 5 years)
-        $yearlyRevenue = FeePayment::selectRaw('YEAR(paid_date) as year, SUM(paid_amount) as total')
-            ->whereYear('paid_date', '>=', $currentYear - 4)
+        $yearlyRevenue = FeePayment::selectRaw('YEAR(payment_date) as year, SUM(amount_paid) as total')
+            ->whereYear('payment_date', '>=', $currentYear - 4)
             ->groupBy('year')
             ->orderBy('year')
             ->get();
@@ -48,22 +48,22 @@ class DashboardController extends Controller
         $yearlyRevenueData = [];
         $yearlyLabels = [];
         for ($y = $currentYear - 4; $y <= $currentYear; $y++) {
-            $yearlyLabels[] = (string)$y;
+            $yearlyLabels[] = (string) $y;
             $yearTotal = $yearlyRevenue->firstWhere('year', $y)?->total ?? 0;
-            $yearlyRevenueData[] = (int)$yearTotal;
+            $yearlyRevenueData[] = (int) $yearTotal;
         }
 
         // 3. Fee Status Data (This Month)
         $currentMonth = date('m');
-        
-        $paidFees = FeePayment::selectRaw('SUM(paid_amount) as total')
-            ->whereYear('paid_date', $currentYear)
-            ->whereMonth('paid_date', $currentMonth)
+
+        $paidFees = FeePayment::selectRaw('SUM(amount_paid) as total')
+            ->whereYear('payment_date', $currentYear)
+            ->whereMonth('payment_date', $currentMonth)
             ->value('total') ?? 0;
 
         // Get unpaid fees - fee challans created this month with no payment
         $unpaidFees = DB::table('fee_challans')
-            ->select(DB::raw('SUM(fee_challans.amount_payable) as total'))
+            ->select(DB::raw('SUM(fee_challans.total_amount) as total'))
             ->leftJoin('fee_payments', 'fee_challans.id', '=', 'fee_payments.fee_challan_id')
             ->where('fee_payments.id', null)
             ->whereYear('fee_challans.created_at', $currentYear)
@@ -73,24 +73,24 @@ class DashboardController extends Controller
         // 4. Attendance Trend (Last 5 Days from Today)
         $attendanceDays = [];
         $today = now();
-        
+
         for ($i = 4; $i >= 0; $i--) {
             $date = $today->copy()->subDays($i);
             $dayLabel = $date->format('D'); // Mon, Tue, etc.
-            
+
             $presentCount = StudentAttendance::whereDate('date', $date)
                 ->where('status', 'present')
                 ->count();
-            
+
             $totalStudentsOnDay = StudentAttendance::whereDate('date', $date)
                 ->distinct('student_id')
                 ->count();
-            
+
             // Calculate percentage if there were records
-            $percentage = $totalStudentsOnDay > 0 
-                ? round(($presentCount / $totalStudentsOnDay) * 100) 
+            $percentage = $totalStudentsOnDay > 0
+                ? round(($presentCount / $totalStudentsOnDay) * 100)
                 : 0;
-            
+
             $attendanceDays[] = [
                 'label' => $dayLabel,
                 'value' => $percentage,
@@ -100,14 +100,14 @@ class DashboardController extends Controller
 
         // 5. Recent Activities (Mix of New Students and Fee Payments)
         // Fetch latest 5 payments
-        $latestPayments = FeePayment::with('feeChallan.student.user')
-            ->latest('paid_date')
+        $latestPayments = FeePayment::with('challan.student.user')
+            ->latest('payment_date')
             ->take(3)
             ->get()
             ->map(function ($payment) {
                 return [
                     'id' => 'pay_' . $payment->id,
-                    'title' => $payment->feeChallan->student->user->name ?? 'Unknown',
+                    'title' => $payment->challan?->student?->user?->name ?? 'Unknown',
                     'description' => 'Paid Fee',
                     'color' => 'bg-emerald-100 text-emerald-700',
                     'time' => $payment->created_at->diffForHumans(),
@@ -122,7 +122,7 @@ class DashboardController extends Controller
             ->map(function ($student) {
                 return [
                     'id' => 'reg_' . $student->id,
-                    'title' => $student->user->name ?? 'Unknown',
+                    'title' => $student->user?->name ?? 'Unknown',
                     'description' => 'New Admission',
                     'color' => 'bg-blue-100 text-blue-700',
                     'time' => $student->created_at->diffForHumans(),
@@ -162,14 +162,14 @@ class DashboardController extends Controller
     public function getAllActivities()
     {
         // Fetch all payments (limit to reasonable number)
-        $allPayments = FeePayment::with('feeChallan.student.user')
-            ->latest('paid_date')
+        $allPayments = FeePayment::with('challan.student.user')
+            ->latest('payment_date')
             ->take(50)
             ->get()
             ->map(function ($payment) {
                 return [
                     'id' => 'pay_' . $payment->id,
-                    'title' => $payment->feeChallan->student->user->name ?? 'Unknown',
+                    'title' => $payment->challan?->student?->user?->name ?? 'Unknown',
                     'description' => 'Paid Fee',
                     'color' => 'bg-emerald-100 text-emerald-700',
                     'time' => $payment->created_at->diffForHumans(),
@@ -184,7 +184,7 @@ class DashboardController extends Controller
             ->map(function ($student) {
                 return [
                     'id' => 'reg_' . $student->id,
-                    'title' => $student->user->name ?? 'Unknown',
+                    'title' => $student->user?->name ?? 'Unknown',
                     'description' => 'New Admission',
                     'color' => 'bg-blue-100 text-blue-700',
                     'time' => $student->created_at->diffForHumans(),
@@ -195,7 +195,7 @@ class DashboardController extends Controller
         $activities = $allPayments->merge($allStudents)
             ->sortByDesc(function ($item) {
                 // Parse the diffForHumans output to get proper timestamp ordering
-                return match(true) {
+                return match (true) {
                     str_contains($item['time'], 'seconds ago') => now()->timestamp - 0,
                     str_contains($item['time'], 'minute ago') => now()->timestamp - 60,
                     str_contains($item['time'], 'hour ago') => now()->timestamp - 3600,

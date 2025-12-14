@@ -10,6 +10,8 @@ import StudentLayout from "./layouts/StudentLayout";
 import Login from "./pages/Auth/Login";
 import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ChangePassword from "./pages/Auth/ChangePassword";
+
+// --- ADMIN DASHBOARD ---
 import DashboardHome from "./pages/Admin/Dashboard/DashboardHome";
 
 // --- STAFF DASHBOARD ---
@@ -25,22 +27,24 @@ import RegisterStudent from "./pages/Admin/Students/RegisterStudent";
 import StudentList from "./pages/Admin/Students/StudentList";
 import EditStudent from "./pages/Admin/Students/EditStudent";
 import ViewStudent from "./pages/Admin/Students/ViewStudent";
-import StudentAttendance from "./pages/Admin/Students/StudentAttendance.jsx";
+import StudentAttendance from "./pages/Admin/Students/StudentAttendance";
 import ActivityList from "./pages/Admin/Activities/ActivityList";
 
 // --- STAFF MANAGEMENT ---
-import AddStaff from "./pages/Admin/Staff/AddStaff"; 
+import AddStaff from "./pages/Admin/Staff/AddStaff";
 import StaffList from "./pages/Admin/Staff/StaffList";
 import ViewStaff from "./pages/Admin/Staff/ViewStaff";
 import EditStaff from "./pages/Admin/Staff/EditStaff";
 import MarkStaffAttendance from "./pages/Admin/Staff/MarkStaffAttendance";
 import StaffAttendanceList from "./pages/Admin/Staff/StaffAttendanceList";
 import AdminStaffSalary from "./pages/Admin/Staff/AdminStaffSalary";
+import AdminSalaryHistory from "./pages/Admin/Staff/AdminSalaryHistory";
 
 // --- FEE MODULE ---
 import FeeStructure from "./pages/Admin/FeeModule/FeeStructure";
 import ChallanGenerator from "./pages/Admin/FeeModule/ChallanGenerator";
 import FeeSummary from "./pages/Admin/FeeModule/FeeSummary";
+import PaymentStatus from "./pages/Admin/FeeModule/PaymentStatus";
 
 // --- STUDENT FEATURES ---
 import StudentViewProfile from "./pages/Student/Profile/ViewProfile";
@@ -75,7 +79,7 @@ function App() {
 
           {/* AUTH */}
           <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} /> {/* New Route Added */}
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/" element={<Navigate to="/login" replace />} />
 
           {/* ADMIN MODULE */}
@@ -88,7 +92,7 @@ function App() {
             {/* Classes */}
             <Route path="classes" element={<ClassManager />} />
             <Route path="classes/add" element={<ClassManager />} />
-            
+
             {/* Sections */}
             <Route path="sections" element={<SectionManager />} />
             <Route path="sections/add" element={<SectionManager />} />
@@ -99,7 +103,7 @@ function App() {
             <Route path="students/view/:id" element={<ViewStudent />} />
             <Route path="students/edit/:id" element={<EditStudent />} />
             <Route path="students/attendance" element={<StudentAttendance />} />
-            
+
             {/* Staff Management */}
             <Route path="staff/add" element={<AddStaff />} />
             <Route path="staff/manage" element={<StaffList />} />
@@ -108,11 +112,13 @@ function App() {
             <Route path="staff/attendance" element={<MarkStaffAttendance />} />
             <Route path="staff/attendance-list" element={<StaffAttendanceList />} />
             <Route path="staff/salary" element={<AdminStaffSalary />} />
-            
+            <Route path="staff/salary/history" element={<AdminSalaryHistory />} />
+
             {/* Fee Management */}
-            <Route path="fee/monthly" element={<DummyPage title="Monthly Fee" />} />
-            <Route path="fee/challan" element={<DummyPage title="Challan Generation" />} />
-            <Route path="fee/summary" element={<DummyPage title="Fee Summary Report" />} />
+            <Route path="fee/structure" element={<FeeStructure />} />
+            <Route path="fee/challan" element={<ChallanGenerator />} />
+            <Route path="fee/payment-status" element={<PaymentStatus />} />
+            <Route path="fee/summary" element={<FeeSummary />} />
           </Route>
 
           {/* STAFF MODULE */}

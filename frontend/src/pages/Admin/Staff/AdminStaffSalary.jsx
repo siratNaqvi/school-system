@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import axiosClient from "../../../api/axiosClient.js";
-import { 
-  Users, Search, Edit2, Save, X, 
-  Briefcase, Calendar, TrendingUp, BadgeCheck, Loader2
+import {
+  Users, Search, Edit2, Save, X,
+  Briefcase, Calendar, TrendingUp, BadgeCheck, Loader2, FileText, Clock
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function AdminStaffSalary() {
   const [staff, setStaff] = useState([]);
@@ -75,7 +76,7 @@ export default function AdminStaffSalary() {
       console.log("✅ Salary updated:", res.data);
 
       // Update local state
-      const updatedStaff = staff.map(member => 
+      const updatedStaff = staff.map(member =>
         member.id === id ? { ...member, salary: parseFloat(editSalary) } : member
       );
       setStaff(updatedStaff);
@@ -89,9 +90,31 @@ export default function AdminStaffSalary() {
       setTimeout(() => setMessage({ type: "", text: "" }), 3000);
     } catch (err) {
       console.error("❌ Failed to update salary", err);
-      setMessage({ 
-        type: "error", 
-        text: err.response?.data?.message || "Failed to update salary" 
+      setMessage({
+        type: "error",
+        text: err.response?.data?.message || "Failed to update salary"
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleGenerate = async () => {
+    if (!window.confirm("Are you sure you want to generate salary records for the current month?")) return;
+
+    setSaving(true);
+    setMessage({ type: "", text: "" });
+
+    try {
+      const res = await axiosClient.post("/admin/staff-salary/generate");
+      console.log("✅ Salary records generated:", res.data);
+      setMessage({ type: "success", text: res.data.message });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error("❌ Failed to generate salary records", err);
+      setMessage({
+        type: "error",
+        text: err.response?.data?.message || "Failed to generate salary records"
       });
     } finally {
       setSaving(false);
@@ -132,7 +155,7 @@ export default function AdminStaffSalary() {
 
   return (
     <div className="max-w-7xl mx-auto pb-12 font-sans text-slate-800 animate-in fade-in duration-500">
-      
+
       {/* Page Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-2">
@@ -141,9 +164,19 @@ export default function AdminStaffSalary() {
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Staff Salary Management</h1>
         </div>
-        <p className="text-slate-500 mt-1 ml-1">
-          View and manage staff member salaries
-        </p>
+        <div className="flex justify-between items-end">
+          <p className="text-slate-500 mt-1 ml-1">
+            View and manage staff member salaries
+          </p>
+          <button
+            onClick={handleGenerate}
+            disabled={saving}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-600/20 transition flex items-center gap-2 group"
+          >
+            {saving ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />}
+            Generate Salary Record
+          </button>
+        </div>
       </div>
 
       {/* Success Message */}
@@ -151,7 +184,7 @@ export default function AdminStaffSalary() {
         <div className="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 animate-in fade-in slide-in-from-top-4 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-emerald-400/20 rounded-full blur-2xl"></div>
           <button onClick={() => setMessage({ type: "", text: "" })} className="absolute top-4 right-4 text-emerald-400 hover:text-emerald-700 transition">
-            <X size={20}/>
+            <X size={20} />
           </button>
           <div className="flex items-center gap-4 relative z-10">
             <div className="p-3 bg-emerald-100 rounded-full text-emerald-600 shadow-sm">
@@ -178,7 +211,7 @@ export default function AdminStaffSalary() {
         <div className="bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-100 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <div className="p-2 bg-white rounded-lg shadow-sm">
-              <Users size={20} className="text-emerald-600"/>
+              <Users size={20} className="text-emerald-600" />
             </div>
             <span className="text-xs font-bold text-emerald-600 uppercase">Total Staff</span>
           </div>

@@ -12,18 +12,38 @@ class FeeStructure extends Model
     protected $fillable = [
         'school_class_id',
         'tuition_fee',
-        'description'
+        'admission_fee',
+        'registration_fee',
+        'lab_fee',
+        'computer_fee',
+        'sports_fee',
+        'library_fee',
+        'exam_fee',
+        'medical_fee',
+        'transport_fee',
+        'annual_charges',
+        'paper_fund',
+        'id_card_fee',
+        'description',
     ];
 
-    protected $casts = [
-        'tuition_fee' => 'decimal:2',
-    ];
+    protected $appends = ['total'];
 
-    // --- RELATIONSHIPS ---
+    /**
+     * Calculate total monthly package dynamically.
+     */
+    public function getTotalAttribute()
+    {
+        return $this->tuition_fee +
+            $this->lab_fee +
+            $this->computer_fee +
+            $this->sports_fee +
+            $this->transport_fee +
+            $this->medical_fee;
+    }
 
-    // Fees are defined for a Class (e.g., Grade 10 costs $500)
     public function schoolClass()
     {
-        return $this->belongsTo(SchoolClass::class);
+        return $this->belongsTo(SchoolClass::class, 'school_class_id');
     }
 }

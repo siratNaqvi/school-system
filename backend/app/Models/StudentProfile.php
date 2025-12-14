@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
 
 class StudentProfile extends Model
 {
@@ -46,5 +47,10 @@ class StudentProfile extends Model
     public function feeChallans()
     {
         return $this->hasMany(FeeChallan::class, 'student_id');
+    }
+
+    public function class()
+    {
+        return $this->section->schoolClass();
     }
 }

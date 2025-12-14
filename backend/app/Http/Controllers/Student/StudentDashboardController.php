@@ -7,6 +7,8 @@ use App\Models\StudentAttendance;
 use App\Models\FeeChallan;
 use Carbon\Carbon;
 
+use Illuminate\Support\Facades\DB;
+
 class StudentDashboardController extends Controller
 {
     public function index()
@@ -29,14 +31,14 @@ class StudentDashboardController extends Controller
             $absent = $attendanceRecords->where('status', 'absent')->count();
             $late = $attendanceRecords->where('status', 'late')->count();
             $totalDays = $present + $absent + $late;
-            
+
             // Avoid division by zero
             $percentage = $totalDays > 0 ? round(($present / $totalDays) * 100) : 0;
 
             // 2. Calculate Fees (Pending)
             $pendingFees = FeeChallan::where('student_id', $student->id)
-                ->whereIn('status', ['pending', 'overdue'])
-                ->sum('amount_payable');
+                ->whereIn('status', ['pending', 'overdue', 'unpaid']) // Added 'unpaid' as it was used in generation
+                ->sum(DB::raw('total_amount - paid_amount'));
 
             // 3. Get Class & Teacher Info (Using Safe Navigation ?->)
             $className = $student->section?->schoolClass?->name ?? 'No Class';

@@ -10,21 +10,26 @@ class FeePayment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'fee_challan_id',
-        'paid_amount',
-        'paid_date',
-        'payment_method' // 'Cash', 'Bank Transfer'
+        'fee_challan_id', 
+        'amount_paid', 
+        'payment_date', 
+        'payment_method', 
+        'transaction_id', 
+        'remarks', 
+        'collected_by'
     ];
 
     protected $casts = [
-        'paid_date' => 'date',
-        'paid_amount' => 'decimal:2',
+        'payment_date' => 'date',
     ];
 
-    // --- RELATIONSHIPS ---
-
-    public function feeChallan()
+    public function challan()
     {
-        return $this->belongsTo(FeeChallan::class);
+        return $this->belongsTo(FeeChallan::class, 'fee_challan_id');
+    }
+
+    public function collector()
+    {
+        return $this->belongsTo(User::class, 'collected_by');
     }
 }
