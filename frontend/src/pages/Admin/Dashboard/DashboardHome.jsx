@@ -11,13 +11,16 @@ import FeeStatusChart from "../../../components/Charts/FeeStatusChart";
 import AttendanceChart from "../../../components/Charts/AttendanceChart";
 import { DashboardSkeleton } from "../../../components/Skeletons";
 
+ 
 export default function DashboardHome() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
     const [moreOpen, setMoreOpen] = useState(false);
     const menuRef = useRef(null);
+        
 
+  
     const fetchDashboard = useCallback(async () => {
         setLoading(true);
         try {

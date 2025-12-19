@@ -10,138 +10,115 @@ use App\Models\SchoolClass;
 use App\Models\FeePayment;
 use App\Models\StudentAttendance;
 use App\Models\User;
+use App\Models\PasswordChangeRequest;
 use Illuminate\Support\Facades\DB;
+
+
+
+namespace App\Http\Controllers\Admin;
+
+// ... (All use statements) ...
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // 1. Key Metrics Counts
-        $totalStudents = StudentProfile::count();
-        $totalStaff = StaffProfile::count();
-        $totalClasses = SchoolClass::count();
-        $totalRevenue = FeePayment::sum('amount_paid');
+        // ... (Existing index() method code) ...
+    }
 
-        // 2. Revenue Chart Data - Monthly (Current Year) & Yearly
-        $currentYear = date('Y');
+    public function getAllActivities()
+    {
+        // ... (Existing getAllActivities() method code) ...
+    }
 
-        // Monthly Revenue for Current Year
-        $monthlyRevenue = FeePayment::selectRaw('MONTH(payment_date) as month, SUM(amount_paid) as total')
-            ->whereYear('payment_date', $currentYear)
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get();
+    // <--- START OF NEW CODE --->
 
-        // Format monthly data [Jan, Feb...]
-        $monthlyRevenueData = array_fill(0, 12, 0);
-        foreach ($monthlyRevenue as $data) {
-            $monthlyRevenueData[$data->month - 1] = (int) $data->total;
+    /**
+     * Approves a pending password change request.
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function approvePasswordRequest(Request $request)
+    {
+        $request->validate(['id' => 'required|exists:password_change_requests,id']);
+        
+        $passwordRequest = PasswordChangeRequest::findOrFail($request->id);
+        
+        if ($passwordRequest->status === 'pending') {
+            // 1. Update the request status to 'approved'
+            $passwordRequest->status = 'approved';
+            $passwordRequest->save();
+
+            // 2. You might want to notify the user that their request is approved
+            
+            return response()->json([
+                'success' => true, 
+                'message' => 'Password change request approved.',
+                'user_id' => $passwordRequest->user_id
+            ]);
         }
 
-        // Yearly Revenue (Last 5 years)
-        $yearlyRevenue = FeePayment::selectRaw('YEAR(payment_date) as year, SUM(amount_paid) as total')
-            ->whereYear('payment_date', '>=', $currentYear - 4)
-            ->groupBy('year')
-            ->orderBy('year')
-            ->get();
+        return response()->json(['success' => false, 'message' => 'Request is no longer pending.'], 400);
+    }
 
-        $yearlyRevenueData = [];
-        $yearlyLabels = [];
-        for ($y = $currentYear - 4; $y <= $currentYear; $y++) {
-            $yearlyLabels[] = (string) $y;
-            $yearTotal = $yearlyRevenue->firstWhere('year', $y)?->total ?? 0;
-            $yearlyRevenueData[] = (int) $yearTotal;
+    /**
+     * Denies a pending password change request.
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function denyPasswordRequest(Request $request)
+    {
+        $request->validate(['id' => 'required|exists:password_change_requests,id']);
+        
+        $passwordRequest = PasswordChangeRequest::findOrFail($request->id);
+        
+        if ($passwordRequest->status === 'pending') {
+            // 1. Update the request status to 'denied'
+            $passwordRequest->status = 'denied';
+            $passwordRequest->save();
+
+            // 2. You might want to notify the user that their request was denied.
+            
+            return response()->json(['success' => true, 'message' => 'Password change request denied.']);
         }
 
-        // 3. Fee Status Data (This Month)
-        $currentMonth = date('m');
+        return response()->json(['success' => false, 'message' => 'Request is no longer pending.'], 400);
+    }
+    // <--- END OF NEW CODE --->
+}
 
-        $paidFees = FeePayment::selectRaw('SUM(amount_paid) as total')
-            ->whereYear('payment_date', $currentYear)
-            ->whereMonth('payment_date', $currentMonth)
-            ->value('total') ?? 0;
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        // ... (Existing code for metrics, charts, and activities remains the same) ...
 
-        // Get unpaid fees - fee challans created this month with no payment
-        $unpaidFees = DB::table('fee_challans')
-            ->select(DB::raw('SUM(fee_challans.total_amount) as total'))
-            ->leftJoin('fee_payments', 'fee_challans.id', '=', 'fee_payments.fee_challan_id')
-            ->where('fee_payments.id', null)
-            ->whereYear('fee_challans.created_at', $currentYear)
-            ->whereMonth('fee_challans.created_at', $currentMonth)
-            ->value('total') ?? 0;
-
-        // 4. Attendance Trend (Last 5 Days from Today)
-        $attendanceDays = [];
-        $today = now();
-
-        for ($i = 4; $i >= 0; $i--) {
-            $date = $today->copy()->subDays($i);
-            $dayLabel = $date->format('D'); // Mon, Tue, etc.
-
-            $presentCount = StudentAttendance::whereDate('date', $date)
-                ->where('status', 'present')
-                ->count();
-
-            $totalStudentsOnDay = StudentAttendance::whereDate('date', $date)
-                ->distinct('student_id')
-                ->count();
-
-            // Calculate percentage if there were records
-            $percentage = $totalStudentsOnDay > 0
-                ? round(($presentCount / $totalStudentsOnDay) * 100)
-                : 0;
-
-            $attendanceDays[] = [
-                'label' => $dayLabel,
-                'value' => $percentage,
-                'date' => $date->format('Y-m-d')
-            ];
-        }
-
-        // 5. Recent Activities (Mix of New Students and Fee Payments)
-        // Fetch latest 5 payments
-        $latestPayments = FeePayment::with('challan.student.user')
-            ->latest('payment_date')
-            ->take(3)
+        // 6. Password Change Requests Notification
+        $passwordRequests = PasswordChangeRequest::with('user')
+            ->where('status', 'pending')
+            ->latest()
             ->get()
-            ->map(function ($payment) {
-                return [
-                    'id' => 'pay_' . $payment->id,
-                    'title' => $payment->challan?->student?->user?->name ?? 'Unknown',
-                    'description' => 'Paid Fee',
-                    'color' => 'bg-emerald-100 text-emerald-700',
-                    'time' => $payment->created_at->diffForHumans(),
-                ];
-            });
+            ->map(fn($r) => [
+                'id' => $r->id,
+                'name' => $r->user?->name ?? 'Unknown',
+                'email' => $r->user?->email ?? 'Unknown',
+                'requested_at' => $r->created_at->diffForHumans(),
+            ]);
 
-        // Fetch latest 3 new students
-        $newStudents = StudentProfile::with('user')
-            ->latest('created_at')
-            ->take(3)
-            ->get()
-            ->map(function ($student) {
-                return [
-                    'id' => 'reg_' . $student->id,
-                    'title' => $student->user?->name ?? 'Unknown',
-                    'description' => 'New Admission',
-                    'color' => 'bg-blue-100 text-blue-700',
-                    'time' => $student->created_at->diffForHumans(),
-                ];
-            });
+        // Flag to show alert on frontend
+        $showPasswordAlert = $passwordRequests->isNotEmpty();
 
-        // Merge and sort by newest
-        $activities = $latestPayments->merge($newStudents)->sortByDesc('time')->values()->take(5);
-
+        // 7. Response to frontend
         return response()->json([
             'stats' => [
                 'students' => $totalStudents,
                 'staff' => $totalStaff,
                 'classes' => $totalClasses,
-                'revenue' => (int) $totalRevenue
+                'revenue' => (int)$totalRevenue
             ],
             'revenue_chart' => [
                 'monthly' => [
-                    'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    'labels' => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
                     'data' => $monthlyRevenueData,
                     'period' => $currentYear
                 ],
@@ -151,65 +128,72 @@ class DashboardController extends Controller
                 ]
             ],
             'fee_status' => [
-                'paid' => (int) $paidFees,
-                'unpaid' => (int) $unpaidFees
+                'paid' => (int)$paidFees,
+                'unpaid' => (int)$unpaidFees
             ],
             'attendance_chart' => $attendanceDays,
-            'recent_activities' => $activities
+            'recent_activities' => $activities,
+            // These two fields are the key for your alert:
+            'password_requests' => $passwordRequests,
+            'show_password_alert' => $showPasswordAlert 
         ]);
     }
 
     public function getAllActivities()
     {
-        // Fetch all payments (limit to reasonable number)
-        $allPayments = FeePayment::with('challan.student.user')
-            ->latest('payment_date')
-            ->take(50)
-            ->get()
-            ->map(function ($payment) {
-                return [
-                    'id' => 'pay_' . $payment->id,
-                    'title' => $payment->challan?->student?->user?->name ?? 'Unknown',
-                    'description' => 'Paid Fee',
-                    'color' => 'bg-emerald-100 text-emerald-700',
-                    'time' => $payment->created_at->diffForHumans(),
-                ];
-            });
+        // ... (Existing code for getAllActivities remains the same) ...
+    }
 
-        // Fetch all new students
-        $allStudents = StudentProfile::with('user')
-            ->latest('created_at')
-            ->take(50)
-            ->get()
-            ->map(function ($student) {
-                return [
-                    'id' => 'reg_' . $student->id,
-                    'title' => $student->user?->name ?? 'Unknown',
-                    'description' => 'New Admission',
-                    'color' => 'bg-blue-100 text-blue-700',
-                    'time' => $student->created_at->diffForHumans(),
-                ];
-            });
+    /**
+     * Approves a pending password change request.
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function approvePasswordRequest(Request $request)
+    {
+        $request->validate(['id' => 'required|exists:password_change_requests,id']);
+        
+        $passwordRequest = PasswordChangeRequest::findOrFail($request->id);
+        
+        if ($passwordRequest->status === 'pending') {
+            // 1. Update the request status to 'approved'
+            $passwordRequest->status = 'approved';
+            $passwordRequest->save();
 
-        // Merge and sort by newest
-        $activities = $allPayments->merge($allStudents)
-            ->sortByDesc(function ($item) {
-                // Parse the diffForHumans output to get proper timestamp ordering
-                return match (true) {
-                    str_contains($item['time'], 'seconds ago') => now()->timestamp - 0,
-                    str_contains($item['time'], 'minute ago') => now()->timestamp - 60,
-                    str_contains($item['time'], 'hour ago') => now()->timestamp - 3600,
-                    str_contains($item['time'], 'day ago') => now()->timestamp - 86400,
-                    str_contains($item['time'], 'week ago') => now()->timestamp - 604800,
-                    str_contains($item['time'], 'month ago') => now()->timestamp - 2592000,
-                    default => now()->timestamp - 31536000,
-                };
-            })
-            ->values();
+            // 2. You might want to notify the user that their request is approved
+            //    and they can now proceed with the password change process.
+            
+            return response()->json([
+                'success' => true, 
+                'message' => 'Password change request approved.',
+                'user_id' => $passwordRequest->user_id
+            ]);
+        }
 
-        return response()->json([
-            'activities' => $activities,
-            'count' => $activities->count()
-        ]);
+        return response()->json(['success' => false, 'message' => 'Request is no longer pending.'], 400);
+    }
+
+    /**
+     * Denies a pending password change request.
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function denyPasswordRequest(Request $request)
+    {
+        $request->validate(['id' => 'required|exists:password_change_requests,id']);
+        
+        $passwordRequest = PasswordChangeRequest::findOrFail($request->id);
+        
+        if ($passwordRequest->status === 'pending') {
+            // 1. Update the request status to 'denied'
+            $passwordRequest->status = 'denied';
+            $passwordRequest->save();
+
+            // 2. You might want to notify the user that their request was denied.
+            
+            return response()->json(['success' => true, 'message' => 'Password change request denied.']);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Request is no longer pending.'], 400);
     }
 }
